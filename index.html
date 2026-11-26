@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phúc Gia × Base · Luồng Work+</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1b2430; --ink2:#5b6675; --ink3:#8a94a3;
+    --line:#dfe3ea; --bg:#f6f7f9; --card:#fff;
+    --brand:#1d4aa8; --brand-soft:#e8eefb;
+    --site:#b7791f;  --site-bg:#fdf3e1;
+    --plan:#0f7a6c;  --plan-bg:#e2f4f1;
+    --acc:#2b5fd9;   --acc-bg:#e7eefc;
+    --boss:#7041c9;  --boss-bg:#efe8fb;
+    --mat:#3f8a2e;   --mat-bg:#e9f5e4;
+    --done:#2f6b3a;  --done-bg:#dff0e2;
+    --radius:12px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--bg);line-height:1.55;font-size:15px}
+  a{color:inherit}
+  .wrap{max-width:1440px;margin:0 auto;padding:0 24px}
+
+  header{background:var(--brand);color:#fff;padding:36px 0 30px}
+  header .eyebrow{font-size:13px;letter-spacing:.06em;text-transform:uppercase;opacity:.75;font-weight:500}
+  header h1{margin:6px 0 8px;font-size:30px;font-weight:700;line-height:1.25}
+  header p{margin:0;max-width:720px;opacity:.88}
+
+  nav.toc{position:sticky;top:0;z-index:20;background:rgba(246,247,249,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+  nav.toc .wrap{display:flex;gap:6px;overflow-x:auto;padding-top:10px;padding-bottom:10px}
+  nav.toc a{white-space:nowrap;text-decoration:none;font-size:13.5px;font-weight:500;color:var(--ink2);padding:6px 12px;border-radius:999px}
+  nav.toc a:hover{background:#e9ecf1;color:var(--ink)}
+
+  section{padding:40px 0 8px}
+  h2{font-size:22px;margin:0 0 4px;font-weight:700}
+  .lead{color:var(--ink2);margin:0 0 20px;max-width:780px}
+
+  /* Picker */
+  .picker{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  .pick{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px 16px 14px;text-decoration:none;display:flex;flex-direction:column;gap:8px;transition:border-color .15s, transform .15s}
+  .pick:hover{border-color:var(--brand);transform:translateY(-2px)}
+  .pick .q{font-weight:600;font-size:15px}
+  .pick .go{margin-top:auto;font-size:13px;font-weight:600;color:var(--brand)}
+  .tag{display:inline-block;font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:6px;align-self:flex-start}
+  .tag.req{background:#fff4c7;color:#7a5a00}
+  .tag.wf{background:var(--brand-soft);color:var(--brand)}
+
+  /* Rule */
+  .rule{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .rule .col{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px}
+  .rule .col h3{margin:0 0 10px;font-size:17px;display:flex;align-items:center;gap:8px}
+  .rule ul{margin:0;padding-left:18px;color:var(--ink2)}
+  .rule li{margin:3px 0}
+  .rule .col.req{border-top:4px solid #e3b400}
+  .rule .col.wf{border-top:4px solid var(--brand)}
+
+  /* Legend */
+  .legend{display:flex;flex-wrap:wrap;gap:8px 16px;margin:4px 0 18px;font-size:13px;color:var(--ink2)}
+  .legend span{display:inline-flex;align-items:center;gap:6px}
+  .dot{width:11px;height:11px;border-radius:3px;display:inline-block}
+
+  /* Flow card */
+  .flow{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px 20px 16px;margin-bottom:18px}
+  .flow-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px;margin-bottom:4px}
+  .flow-head h3{margin:0;font-size:18px}
+  .flow-head .who{font-size:13px;color:var(--ink2)}
+  .flow .desc{color:var(--ink2);font-size:14px;margin:0 0 14px}
+
+  .scroller{overflow-x:auto;padding-bottom:6px}
+  .chain{display:grid;column-gap:16px;row-gap:8px;align-items:stretch}
+  .phase{font-size:11.5px;font-weight:600;color:var(--ink2);text-transform:uppercase;letter-spacing:.04em;border-bottom:2px solid var(--line);padding:0 2px 4px;align-self:end}
+  .bypass{grid-row:2;position:relative;height:30px;margin:0 50px 0 50px}
+  .bypass::before{content:"";position:absolute;left:0;right:0;top:15px;border-top:2px dashed var(--ink3)}
+  .bypass::after{content:"";position:absolute;right:-3px;top:15px;width:0;height:12px;border-right:2px dashed var(--ink3)}
+  .bypass .bl{position:absolute;left:0;top:15px;height:14px;border-left:2px dashed var(--ink3)}
+  .bypass .lbl{position:absolute;left:50%;top:4px;transform:translateX(-50%);background:var(--card);padding:0 8px;font-size:12px;color:var(--ink2);white-space:nowrap}
+  .bypass .lbl b{color:var(--ink);font-weight:600}
+
+  .step{grid-row:3;width:100%;min-height:108px;border-radius:10px;border:1.5px solid;padding:10px 10px 9px;cursor:pointer;position:relative;display:flex;flex-direction:column;gap:4px;font:inherit;text-align:left;transition:box-shadow .15s, transform .15s}
+  .step:hover{transform:translateY(-2px)}
+  .step.sel{box-shadow:0 0 0 3px rgba(29,74,168,.25)}
+  .step .n{font-size:11px;font-weight:600;opacity:.75}
+  .step .t{font-size:13px;font-weight:600;line-height:1.3}
+  .step .r{font-size:11.5px;margin-top:auto;opacity:.85}
+  .step:not(:last-child)::after{content:"";position:absolute;right:-14px;top:50%;width:9px;height:2px;background:var(--ink3)}
+  .step:not(:last-child)::before{content:"";position:absolute;right:-15px;top:calc(50% - 4px);border-left:6px solid var(--ink3);border-top:5px solid transparent;border-bottom:5px solid transparent}
+  .step.link-out{outline:2px dashed var(--mat);outline-offset:3px}
+
+  .site{background:var(--site-bg);border-color:var(--site);color:#6b4a12}
+  .plan{background:var(--plan-bg);border-color:var(--plan);color:#0b5248}
+  .acc{background:var(--acc-bg);border-color:var(--acc);color:#1d3f8f}
+  .boss{background:var(--boss-bg);border-color:var(--boss);color:#4b2a8c}
+  .mat{background:var(--mat-bg);border-color:var(--mat);color:#2a5e1f}
+  .done{background:var(--done-bg);border-color:var(--done);color:var(--done)}
+
+  .detail{margin-top:12px;border-radius:10px;background:#f3f5f8;padding:12px 16px;font-size:14px;display:grid;grid-template-columns:auto 1fr;gap:4px 14px}
+  .detail .k{color:var(--ink3);font-size:12.5px;padding-top:2px}
+  .detail .v{color:var(--ink)}
+  .hint{font-size:12.5px;color:var(--ink3);margin-top:8px}
+
+  /* Link between WF1 and WF2 */
+  .bridge{display:flex;align-items:center;gap:14px;margin:-4px 0 14px 18px;color:var(--mat);font-size:13.5px;font-weight:500}
+  .bridge .v{width:2px;height:44px;border-left:2px dashed var(--mat);position:relative}
+  .bridge .v::after{content:"";position:absolute;left:-7px;bottom:-2px;border-top:7px solid var(--mat);border-left:6px solid transparent;border-right:6px solid transparent}
+
+  .tickets{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 14px}
+  .ticket{border:1.5px solid var(--mat);background:var(--mat-bg);color:#2a5e1f;border-radius:8px;padding:6px 12px;font-size:13px;font-weight:600}
+  .ticket.more{border-style:dashed;background:transparent}
+
+  /* Request */
+  .req-grid{display:grid;grid-template-columns:260px 1fr;gap:24px;align-items:start}
+  .forms{display:flex;flex-direction:column;gap:10px}
+  .form{border:1.5px solid #e3b400;background:#fff8dc;border-radius:10px;padding:10px 14px}
+  .form .t{font-weight:600}
+  .form .s{font-size:12.5px;color:var(--ink2)}
+  .form-link{font-size:12.5px;color:var(--ink2);padding-left:14px;border-left:2px dashed #c9a100;margin:-4px 0 -4px 22px;padding:4px 10px}
+
+  .note{background:#fff;border:1px solid var(--line);border-left:4px solid var(--brand);border-radius:0 10px 10px 0;padding:12px 16px;font-size:14px;color:var(--ink2);margin-top:6px}
+  .note b{color:var(--ink)}
+
+  table.cmp{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;font-size:14px}
+  .cmp th,.cmp td{padding:10px 14px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+  .cmp th{background:#f1f3f7;font-size:12.5px;color:var(--ink2);font-weight:600}
+  .cmp tr:last-child td{border-bottom:none}
+
+
+  .pick .s2{font-size:12.5px;color:var(--ink2)}
+  .mtag{display:inline-block;flex:none;font-size:11px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:#a33a12;background:#fde8df;border:1px solid #f2b9a3;padding:2px 7px;border-radius:6px;margin-right:6px}
+  .rules{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:0 0 18px}
+  .rl{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:flex;gap:10px;font-size:13.5px;color:var(--ink2);align-items:flex-start}
+  .rl b{color:var(--ink)}
+  .rl .num{flex:none;width:22px;height:22px;border-radius:50%;background:var(--brand);color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center}
+  .combo{position:relative;padding:0 10px 6px 0}
+  .flow.wide{width:min(1720px, calc(100vw - 48px));margin-left:50%;transform:translateX(-50%)}
+  .fit{overflow:hidden;position:relative}
+  .combo{transform-origin:0 0}
+  .combo .step{padding:9px 9px 8px}
+  .combo .step .t{font-size:12.5px}
+  .combo .step .r,.combo .step .n{font-size:11px}
+  .combo .wires{position:absolute;left:0;top:0;pointer-events:none;overflow:visible;z-index:2}
+  .combo .grid{display:grid;grid-template-columns:80px repeat(12,minmax(0,1fr));grid-template-rows:auto auto 18px;column-gap:12px;row-gap:12px;position:relative;padding-top:4px}
+  .combo .grid > .step:not(.mini){grid-row:2}
+  .bp-lbl{font-size:12.5px;color:var(--ink2);text-align:center;align-self:start;padding:0 0 22px;position:relative;z-index:3}
+  .bp-lbl b{color:var(--ink)}
+  .callout{background:#f4f9f2;border:1px solid #cfe5c7;border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:10px;font-size:13.5px;color:#33452c;align-self:start;position:relative;z-index:3}
+  .co-head{font-weight:600;color:#2a5e1f;font-size:14px;display:flex;gap:8px;align-items:center}
+  .co-row{display:flex;gap:8px;align-items:flex-start}
+  .co-row .num{flex:none;width:20px;height:20px;border-radius:50%;background:var(--brand);color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center}
+  .lid{display:block;font-size:10.5px;font-weight:700;color:#2a5e1f;margin-bottom:2px;white-space:nowrap}
+  .step.past .lid{opacity:1}
+  .combo .step.mini{margin-top:0}
+
+  .combo .step{grid-row:auto;position:relative;z-index:3}
+  .combo .step.noarrow::after,.combo .step.noarrow::before{display:none}
+  .side{grid-column:1;padding-left:4px;position:relative;z-index:1;display:flex;flex-direction:column;justify-content:center;gap:3px;font-size:14px}
+  .side small{color:var(--ink2);font-size:12px}
+  .side .tag{margin-bottom:2px}
+  .hub{outline:2px dashed var(--mat);outline-offset:3px}
+  .wait{align-self:flex-start;font-size:10.5px;font-weight:600;color:#a33a12;background:#fde8df;border-radius:999px;padding:1px 7px;margin-top:2px}
+  .manual{grid-column:2 / 11;display:flex;align-items:center;gap:6px;background:#fff7f3;border:1.5px dashed #e8a084;border-radius:10px;padding:10px 14px;font-size:14px;color:#5a3a2c;position:relative;z-index:3}
+  #m1,#m2{margin:10px 0}
+  .lanes-bg{grid-column:1 / 11;background:#f4f9f2;border:1px solid #cfe5c7;border-radius:12px;margin:-6px 0;z-index:0}
+  .lanes-head{grid-column:3 / 10;font-size:13px;color:#2a5e1f;font-weight:500;z-index:1;padding-top:6px}
+  .lane-id b{font-size:15px;color:#2a5e1f}
+  .step.mini{height:70px;min-height:0;padding:7px 9px;justify-content:center;align-self:center}
+  .step.mini .t{font-size:12.5px}
+  .step.past{opacity:.55}
+  .step.past .t::before{content:"✓ ";font-weight:700}
+  .step.now{box-shadow:0 0 0 3px rgba(163,58,18,.35);}
+  .step.now .t::after{content:"Đang ở đây";display:block;font-size:10.5px;font-weight:600;color:#a33a12;margin-top:3px}
+  .step.next{background:#fff;border-style:dashed;opacity:.75}
+  .more-lane{border:1.5px dashed #9cc68f;border-radius:10px;padding:9px 12px;font-size:13px;color:#2a5e1f;z-index:1;background:#fff}
+  .branch-lbl{font-size:12.5px;color:var(--ink2);align-self:center;padding-left:calc(50% / 3 + 14px)}
+  .state-key{display:flex;gap:16px;font-size:12.5px;color:var(--ink2);margin-top:16px}
+  .state-key span{display:inline-flex;align-items:center;gap:6px}
+  .sk{width:14px;height:10px;border-radius:3px;border:1.5px solid var(--ink3)}
+  .sk.past{background:#e3e7ec;opacity:.7}
+  .sk.now{border-color:#a33a12;box-shadow:0 0 0 2px rgba(163,58,18,.3)}
+  .sk.next{border-style:dashed}
+  @media (max-width:1100px){.rules{grid-template-columns:1fr 1fr}}
+  .spawn{align-self:center;justify-self:center;font-size:11px;font-weight:700;color:#2a5e1f;background:#fff;border:1.5px solid #3f8a2e;border-radius:999px;padding:2px 8px;position:relative;z-index:3;white-space:nowrap}
+  .w2-head{font-size:13px;color:#2a5e1f;align-self:end;padding-bottom:2px}
+  .w2-head b{color:#1f4a16}
+  .combo .grid > .step.w2{grid-row:5;min-height:84px}
+  .colbody{background:repeating-linear-gradient(0deg,transparent,transparent);border:1.5px dashed #cfd6df;border-top:none;border-radius:0 0 10px 10px;margin-top:-12px;padding:12px 6px 8px;min-height:96px;display:flex;flex-direction:column;gap:6px;background-color:#fafbfc}
+  .ticket2{background:#fff;border:1px solid #cfe5c7;border-left:4px solid #3f8a2e;border-radius:6px;padding:5px 7px;font-size:11.5px;color:#33452c;line-height:1.35;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+  .ticket2 b{color:#1f4a16}
+  .ticket2 small{display:block;color:#a33a12;font-weight:600;font-size:10.5px}
+  .ticket2 .from{display:block;color:var(--ink3);font-size:10px}
+  .zt{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;padding:2px 8px 2px 4px;border-radius:999px;vertical-align:middle;flex:none;line-height:1.4}
+  .zt::before{content:"";width:16px;height:16px;background-size:contain;background-repeat:no-repeat;background-position:center}
+  .zt.r{background:#e9f6ec;color:#23814a;border:1px solid #a9dcb8}
+  .zt.r::before{background-image:url(data:image/png;base64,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)}
+  .zt.wf{background:#e8f0fd;color:#2860c9;border:1px solid #a9c3f2}
+  .zt.wf::before{background-image:url(data:image/png;base64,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)}
+  .tag.wf{display:inline-flex;align-items:center;gap:4px}
+  .tag.wf::before{content:"";width:13px;height:13px;background:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADgAAAA4CAYAAACohjseAAAMSWlDQ1BJQ0MgUHJvZmlsZQAAeJyVVwdUU3cXv29kQggQQEBG2EsQkBFARggrgOztIiQBAiHEkKDiHqUK1i0OcKFVEYtWKyB1IhatFMFtHUUtKkotanEr38kArf3G+e45ef97fvfe3x3vnfdyAegneVKpGNUFKJLIZUmRocyMzCwm6TEgQAZd8AAmj18iZSckxAIADJ9/l5dXAVGel1yVXP+0/1fREwhL+ABIAgDkCEr4RQDIDwB4DV8qkwMQlbjNdLlUqcsBwECWkZkFQFyi1PPUeo1Sz1HrB1Q+KUkcAGIbAFmbx5PlAeh0AQCzlJ8nB9AZAAB3iUAkAaAzASCoqKhYAEDPBgDHUn6eFICu5GflfMaT9zfOnBFOHi9vRFf3ohJymKhEKubN/D/H8b+lSKwYzmEPANr5sqgkZc8AyPXC4hilrg2A9Ety4uIBQB8AeS0SqPz1AVBqviIqVe2PmvFLOFkAYASAugt4YTEAYAaARkjEcbEaPCdXFMEFAF0AdIZIzk0BAGMAdImwJDxZ47NNVpykyYU25so4bA1+lidT5VXmuqMoTGVr+J/nC7kafkynLD8lHQCoAJhtqSgtDgB0ADC3ksLkGI3P+LJ8Ttywj0yRpKzfFgBLEkoiQ9X8WGmuLCJJ419RVDLcL7YtX8SN0+gH5fkpUer5YG18nqp+YwCsSyhhpw7zCEsyYod7EQjDwtW9Y4+EktRkDc9rqTw0SR2LU6XiBI0/bi0URypxawDcq6Q0WROLp8llKZp7hOdK5Qkp6jrxsgJedIK6HnwlxAIHwoAJCmBCDhRDAYg6+5v6gamxRAAPZJAHQnDVIMMR6SqLBHiQDGXwB0hACCUjcaEqqxBKQQIfRlD11RVyVdZSVUQhPAAZFEEMiEEIClWUZCRbGvwOMhD9IzsPmMCHYhBDscr+7/Fh9BPCBg7EahDFcEYmfdiTGE4MI0YRI4hOuCkehAfgsXgQHoIH4Z44C/cb7uOTP+EBoZtwj3CF0EO4MVW0UPZFlROgBxSaGQoh5/NZ4Pa4J+6Nh+KBeJCSGTfCTcEV98JZOBsPxgNwb9wPOJq6lVNhfsH9tw4+uxsaP4o7BaWMooRQHL+M1HHW8R5hUc768/moa80ZmTdnxPJlfs5n0xdAMcR86YktwQ5h7dgp7Bx2FGsCJnYCa8Y6sGNKfeTp+l31dA1nS1LVUwhiEP0j3/CdVU6yxL3evc/9vdomF85QvqOBUyydKRPl5cuZbKlULGRyJXy3MUxPd08fAOX3Rf36epGo+m4gRh2fsEW/AQSeGBoa+vETFn0C4HtfAOqRT5gjC0BPC+DsEb5CVqrGcOWFAFSggwGYgAXYgCO4gif4QACEQDhEQzykQCZMAT7kQxHIYDrMhgVQDpWwEtbBJtgKO2APfAcHoQmOwin4Cc5DF1yBm9ADvfAEBuAlvEMQhITQEAZiglgidogL4omwkCAkHIlFkpBMJBvJQySIApmNLEIqkdXIJmQ7Uod8jxxBTiHnkG7kBnIX6UOeI29RDNVGDVBz1B4di7JQNhqDpqCT0Tx0GlqGLkaXoxvQWnQf2oieQs+jV9Ae9Ak6iAGmhRlhVpgrxsI4WDyWheViMmwuVoFVYbVYA9aCtWOXsB6sH3uDE3EGzsRd8QA8Ck/F+fg0fC6+DN+E78Eb8Tb8En4XH8A/EmgEM4ILwZ/AJWQQ8gjTCeWEKsIuwmHCGcIVQi/hJZFINCI6EH2JUcRMYgFxFnEZcTNxP/EksZt4nzhIIpFMSC6kQFI8iUeSk8pJG0n7SCdIF0m9pNdkLbIl2ZMcQc4iS8gLyVXkveTj5Ivkh+R3FF2KHcWfEk8RUGZSVlB2UlooFyi9lHdUPaoDNZCaQi2gLqBuoDZQz1BvUV9oaWlZa/lpJWqJtOZrbdA6oHVW667WG219bWdtjvYkbYX2cu3d2ie1b2i/oNFo9rQQWhZNTltOq6Odpt2hvdZh6LjpcHUEOvN0qnUadS7qPKVT6HZ0Nn0KvYxeRT9Ev0Dv16Xo2utydHm6c3WrdY/oXtMd1GPoeejF6xXpLdPbq3dO75E+Sd9eP1xfoL9Yf4f+af37DIxhw+Aw+IxFjJ2MM4xeA6KBgwHXoMCg0uA7g06DAUN9Qy/DNMMZhtWGxwx7jDAjeyOukdhohdFBo6tGb0eZj2KPEo5aOqph1MVRr4xHG4cYC40rjPcbXzF+a8I0CTcpNFll0mRy2xQ3dTZNNJ1uusX0jGn/aIPRAaP5oytGHxz9qxlq5myWZDbLbIdZh9mguYV5pLnUfKP5afN+CyOLEIsCi7UWxy36LBmWQZYiy7WWJywfMw2ZbKaYuYHZxhywMrOKslJYbbfqtHpn7WCdar3Qer/1bRuqDcsm12atTavNgK2l7QTb2bb1tr/aUexYdvl26+3a7V7ZO9in239t32T/yMHYgetQ5lDvcMuR5hjsOM2x1vGyE9GJ5VTotNmpyxl19nbOd652vuCCuvi4iFw2u3SPIYzxGyMZUzvmmqu2K9u11LXe9a6bkVus20K3JrenY23HZo1dNbZ97Ed3b3ex+073mx76HtEeCz1aPJ57OnvyPas9L4+jjYsYN29c87hnXi5eQq8tXte9Gd4TvL/2bvX+4OPrI/Np8OnztfXN9q3xvcYyYCWwlrHO+hH8Qv3m+R31e+Pv4y/3P+j/Z4BrQGHA3oBH4x3GC8fvHH8/0DqQF7g9sCeIGZQdtC2oJ9gqmBdcG3wvxCZEELIr5CHbiV3A3sd+GuoeKgs9HPqK48+ZwzkZhoVFhlWEdYbrh6eGbwq/E2EdkRdRHzEQ6R05K/JkFCEqJmpV1DWuOZfPreMORPtGz4lui9GOSY7ZFHMv1jlWFtsyAZ0QPWHNhFtxdnGSuKZ4iOfGr4m/neCQMC3hx0RiYkJideKDJI+k2UntyYzkqcl7k1+mhKasSLmZ6piqSG1No6dNSqtLe5Uelr46vSdjbMacjPOZppmizOYsUlZa1q6swYnhE9dN7J3kPal80tXJDpNnTD43xXSKeMqxqfSpvKmHsgnZ6dl7s9/z4nm1vMEcbk5NzgCfw1/PfyIIEawV9AkDhauFD3MDc1fnPsoLzFuT15cfnF+V3y/iiDaJnhVEFWwteFUYX7i7cEicLt5fRC7KLjoi0ZcUStqKLYpnFHdLXaTl0p5p/tPWTRuQxch2lSAlk0ua5QZyqbxD4aj4SnG3NKi0uvT19LTph2bozZDM6JjpPHPpzIdlEWXfzsJn8We1zraavWD23TnsOdvnInNz5rbOs5m3eF7v/Mj5exZQFxQu+GWh+8LVC/9alL6oZbH54vmL738V+VV9uU65rPza1wFfb12CLxEt6Vw6bunGpR8rBBU/V7pXVlW+X8Zf9vM3Ht9s+GZoee7yzhU+K7asJK6UrLy6KnjVntV6q8tW318zYU3jWubairV/rZu67lyVV9XW9dT1ivU9G2I3NG+03bhy4/tN+ZuuVIdW768xq1la82qzYPPFLSFbGraab63c+nabaNv17ZHbG2vta6t2EHeU7niwM21n+7esb+t2me6q3PVht2R3z56kPW11vnV1e832rqhH6xX1ffsm7ev6Luy75gbXhu37jfZXHoADigOPv8/+/urBmIOth1iHGn6w+6HmMONwRSPSOLNxoCm/qac5s7n7SPSR1paAlsM/uv24+6jV0epjhsdWHKceX3x86ETZicGT0pP9p/JO3W+d2nrzdMbpy22JbZ1nYs6c/Snip9Pt7PYTZwPPHj3nf+7Iz6yfm877nG/s8O44/Iv3L4c7fTobL/heaO7y62rpHt99/GLwxVOXwi79dJl7+fyVuCvdV1OvXr826VrPdcH1RzfEN579Wvrru5vzbxFuVdzWvV11x+xO7W9Ov+3v8ek5djfsbse95Hs37/PvP/m95Pf3vYsf0B5UPbR8WPfI89HRvoi+rscTH/c+kT5511/+h94fNU8dn/7wZ8ifHQMZA73PZM+Gni97YfJi919ef7UOJgzeeVn08t2ritcmr/e8Yb1pf5v+9uG76e9J7zd8cPrQ8jHm462hoqEhKU/GU/0VwAAAzc0FeL4bgJYJwOgCoE5U738qQdQ7q0qD/6Srd0SV+AA0GAAk9gNwrgEc2AlgnwtAnwSQQANI8QN03LiR3/CuptorlULUBdiW9CGnKOff7XTqnfOzur88QcnqBV+e/wI3d3x8xp73pAAAAwFJREFUeF7dmj1yGzEMhaNMKteq5TaNfQOnzxmse7hIncL3kM+QPr6B3KSVatdqN/Pk5Q53FyAAgqRW/mY0nrFHXj78EQR31XXdl8/M15bi9odTh0/LZ36r8TCIeHl9P//r/eFEPWIQeX97c/6Ax4f1qvR6VqVCNIhiBKnZ/lgXFesW+PL63u3+fnirNBDr9Wq2QHjsaXcsrYnEI9QssFQoWkGePj6s8dOUpyaBLb3GYfWmuorWzDULfb532txU7YNLEReASKxJYxhR4NLEWUUmBS5VXCxS6oxYgfhirf2tJNiqUiJZgaHVugZSayUFIjS9LVdLsFbOi6TAawjNKVxXNROoLb9LhFr7rJP5+fufan+hQJdxtzkff0btVMtq/OfX99GzRx70eC+0UFSviK7jebtp4vRpLoobvRZ4LoW1Sc5lWlFHAj3FRRIgbcilmFb/odn2hKeGtyM5uhjGFWFsEZNrcBgzGFx9mkgRxgw5PG837PnubnOTdahGmN7ffuT8EKK1N3bq/0uGkcJeQxGBUoEBtQ0YEz+rSBWVLM0VGI1hvBQRKJEoMGz+9V7PbjoCZ4GeEi7lkQfOMBqCpiYepPKP2hZqcBYo5VAKTR7lCqS+pyVocntQMo4n/D0CRzlYEy6PNJ4vweDBnJyoWWA8no+1uENUggszaebjqaCxwKEXxdx/f7BdpmjCjBOI3z/tjmiKZzbqZyyS7VQMAvtiYdpYvQWmpJCYeKw/ClHKmh48YZbLtC6MBCJMLXgKQStG50FrmMJDb8fT7KYHwvG33AOrh+mt02yq1nICVhrq7nC2TWjv3ZYItXZyH2w14isJ13SQApGLpStqTfr7e/JsyXYy1op6SVJrZQXCi9cQqgjNVMPBCgT4IhfbS4CqmlOSAgEq0xJFasQBUeASRWrFAfVku99jLn5vj7ogNfkxpjedwKd+lSumZUtn9ZrLg1NqCrXkGoc5RDnC9Zv3BJH7VmF1gdPw7fNVHP1FrzObioeWYh7UEA7IliropanAS/Afrfy29p3hY8AAAAAASUVORK5CYII=) center/contain no-repeat}
+  .mxwrap{padding:18px 18px 14px}
+  .mx{display:grid;column-gap:0;font-size:12.5px;line-height:1.45}
+  .mx .lab{font-weight:600;color:var(--ink);padding:9px 10px 9px 0;border-top:1px solid var(--line);border-right:2px solid var(--ink);display:flex;align-items:center}
+  .mx .cell{padding:9px 9px;border-top:1px solid var(--line);border-left:1px dotted #d3d8e0;color:var(--ink)}
+  .mx .hl{background:#fdf3d4}
+  .mx .lab.hl{background:#fdf3d4}
+  .mx .who{font-weight:600}
+  .mx .work{font-style:italic}
+  .mx .nt{font-size:11.5px;color:var(--ink2)}
+  .mx .stagelab{font-weight:700;display:flex;align-items:center;padding-right:10px;border-right:2px solid var(--ink);border-bottom:3px solid #b8860b}
+  .chev{background:#1d3a7c;color:#fff;font-weight:600;font-size:13px;text-align:center;display:flex;align-items:center;justify-content:center;min-height:62px;padding:6px 18px 6px 24px;clip-path:polygon(0 0,calc(100% - 14px) 0,100% 50%,calc(100% - 14px) 100%,0 100%,14px 50%);margin-right:-10px;border-bottom:3px solid #b8860b;line-height:1.3}
+  .chev.first{clip-path:polygon(0 0,calc(100% - 14px) 0,100% 50%,calc(100% - 14px) 100%,0 100%);padding-left:12px}
+  .chev.done{background:#e7efe5;color:#2f6b3a;clip-path:none;margin-right:0;margin-left:10px}
+  .chev small{display:block;font-weight:400;font-size:10.5px;opacity:.75}
+  .appseg{margin:8px 3px 2px;border-radius:6px;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:700;font-size:12.5px;padding:6px 8px;letter-spacing:.02em}
+  .appseg img{width:20px;height:20px}
+  .appseg.r{background-color:#e9f6ec;color:#23814a;border:1.5px solid #6cc28a}
+  .appseg.wf{background-color:#e8f0fd;color:#2860c9;border:1.5px solid #7aa3ec}
+  .handnote{font-size:11px;color:#2860c9;font-weight:600}
+  h2 .zt{font-size:12.5px;margin-left:6px}
+  .eyebrow2{font-size:12.5px;font-weight:600;color:var(--ink2);text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px}
+  .groups{display:grid;grid-template-columns:3fr 2fr;gap:16px}
+  .grp{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;display:flex;flex-direction:column;gap:10px}
+  .grp-h{font-weight:700;font-size:15px}
+  .grp .pick{background:#f7f8fa}
+  .mini-flow{font-size:13px;color:var(--ink2);display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .mini-flow i{font-style:normal;color:var(--ink3)}
+  .phase.r{border-bottom-color:#e3b400;color:#7a5a00}
+  .phase.wf{border-bottom-color:var(--brand);color:var(--brand)}
+  .handoff{grid-row:2;justify-self:center;align-self:center;font-size:11.5px;font-weight:600;color:var(--brand);background:#fff;border:1.5px solid #9db4ea;border-radius:999px;padding:2px 10px;white-space:nowrap;z-index:2}
+  .roles{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .role{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;display:flex;flex-direction:column;gap:10px}
+  .role-h{font-weight:700;font-size:16px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+  .role .w{display:flex;gap:10px;align-items:flex-start;font-size:14px}
+  .role .w small{display:block;color:var(--ink2);font-size:12.5px;margin-top:2px}
+  @media (max-width:860px){.groups,.roles{grid-template-columns:1fr}}
+  .vt-wrap{position:relative}
+  .vt-wire{position:absolute;left:0;top:0;pointer-events:none;overflow:visible;z-index:5}
+  .mx-title{font-size:14px;margin:6px 0 8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .mx-title.sub{margin-top:46px}
+  .linkpill{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;color:#a33a12;background:#fde8df;border:1px solid #f2b9a3;border-radius:999px;padding:3px 8px;line-height:1.3}
+  .mx .cell.tk{padding:6px}
+  .mx .ticket2{margin-bottom:4px}
+  .mxfoot{font-size:12.5px;color:var(--ink2);margin-top:10px;padding-left:118px}
+  .mxfoot:empty{display:none}
+  .combo-wrap [data-detail="combo"], .combo-wrap [data-detail="combo"] + .hint{display:none}
+  .combo-wrap #combo .step{cursor:default}
+  .site{--rc:#c98a1e;--rb:#fdf3e1;--rt:#7a5310}
+  .plan{--rc:#139484;--rb:#e2f4f1;--rt:#0b5248}
+  .acc{--rc:#3b6fe0;--rb:#e7eefc;--rt:#1d3f8f}
+  .boss{--rc:#8257d8;--rb:#efe8fb;--rt:#4b2a8c}
+  .mat{--rc:#4f9a3a;--rb:#e9f5e4;--rt:#2a5e1f}
+  .done{--rc:#2f8a4a;--rb:#dff0e2;--rt:#1f5a30}
+  #combo .grid{column-gap:14px;grid-template-columns:70px repeat(12,minmax(0,1fr))}
+  .spawnwrap{display:flex;justify-content:center;align-items:center;position:relative;z-index:4}
+  #combo .w2-head{padding-left:34px}
+  #combo .step{background:#fff;border:1px solid #e3e8f0;border-top:4px solid var(--rc);border-radius:14px;color:var(--ink);box-shadow:0 1px 2px rgba(16,24,40,.05),0 6px 16px rgba(16,24,40,.06);padding:9px 9px 9px;min-height:96px;gap:6px;clip-path:none;outline:none;transition:transform .15s, box-shadow .15s}
+  #combo .step:hover{transform:translateY(-2px);box-shadow:0 2px 4px rgba(16,24,40,.06),0 10px 22px rgba(16,24,40,.09)}
+  #combo .step .n{align-self:flex-start;font-size:10.5px;font-weight:700;color:var(--rt);background:var(--rb);border-radius:999px;padding:1px 8px;opacity:1}
+  #combo .step .t{font-size:13px;font-weight:600;color:var(--ink);line-height:1.3}
+  #combo .step .r{margin-top:auto;font-size:11px;color:var(--rt);opacity:1;display:flex;align-items:center;gap:5px}
+  #combo .step .r::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--rc);flex:none}
+  #combo .step::after{content:"›";display:grid;place-items:center;position:absolute;right:-14px;top:50%;transform:translateY(-50%);width:14px;height:14px;font-size:14px;line-height:1;color:#9aa6b6;background:none;border:none}
+  #combo .step::before{display:none}
+  #combo .step.noarrow::after{display:none}
+  #combo .step.done{background:linear-gradient(180deg,#f2faf3,#e6f4e9);border-color:#cfe8d5;border-top-color:var(--rc)}
+  #combo .step.done .n{display:none}
+  #combo .step.hub{background:#fffaf6;border-color:#f2c9b3;border-top-color:var(--rc);box-shadow:0 0 0 3px rgba(232,128,80,.18),0 6px 16px rgba(16,24,40,.06)}
+  #combo .step .wait{align-self:flex-start;border-radius:6px;padding:2px 7px;white-space:normal;font-size:10.5px;line-height:1.3;background:#fde8df;color:#a33a12;font-weight:600}
+  #combo .colbody{margin-top:2px;border:1.5px dashed #d9dfe7;border-radius:12px;background:#fafbfc}
+  .spawn{white-space:nowrap !important;text-align:center;line-height:1.3;padding:4px 10px !important;border-radius:12px !important;background:#fff7f3 !important;color:#a33a12 !important;border-color:#e8a084 !important}
+  .chev{background:#e9effb;color:#1d3a7c;border-bottom:none}
+  .chev.first{border-radius:10px 0 0 10px}
+  .chev.done{background:#e6f4e9;color:#1f5a30;border-radius:10px}
+  .mx .stagelab{border-bottom:none}
+  .mx{column-gap:0}
+  .stg{position:relative;background:#fff;border:1px solid #e3e8f0;border-top:4px solid #3b6fe0;border-radius:12px;margin:0 7px 10px;padding:8px 9px;min-height:64px;display:flex;flex-direction:column;gap:4px;box-shadow:0 1px 2px rgba(16,24,40,.05),0 6px 14px rgba(16,24,40,.06)}
+  .stg.r{border-top-color:#2fa45a}
+  .stg .sn{align-self:flex-start;font-size:10.5px;font-weight:700;border-radius:999px;padding:1px 8px;background:#e8f0fd;color:#2860c9}
+  .stg.r .sn{background:#e9f6ec;color:#23814a}
+  .stg .st{font-size:13px;font-weight:600;color:var(--ink);line-height:1.3}
+  .stg:not(.done)::after{content:"›";position:absolute;right:-12px;top:50%;transform:translateY(-50%);color:#9aa6b6;font-size:15px}
+  .stg.done{background:linear-gradient(180deg,#f2faf3,#e6f4e9);border-color:#cfe8d5;border-top-color:#2f8a4a;justify-content:center}
+  .stg.done .st{color:#1f5a30}
+  .mx .stagelab{border-right:2px solid var(--ink)}
+  .ptag{display:inline-block;font-size:10.5px;font-weight:700;border-radius:6px;padding:1px 7px;margin-right:6px;vertical-align:2px}
+  .ptag.key{background:#1d3a7c;color:#fff}
+  .ptag.sub{background:#fde8df;color:#a33a12;border:1px solid #f2b9a3}
+  .grp .pick.sub{margin-left:28px;border-left:3px solid #e8a084}
+  .subconn{font-size:12.5px;color:#a33a12;font-weight:600;margin:-4px 0 -4px 14px}
+  @media (prefers-reduced-motion: no-preference){
+    @keyframes dashflow{to{stroke-dashoffset:-36}}
+    @keyframes dashflowSlow{to{stroke-dashoffset:-18}}
+    .flow{animation:dashflow 1s linear infinite}
+    .flow.slow{animation:dashflowSlow 1.4s linear infinite}
+    @keyframes nudge{0%,100%{transform:translate(0,-50%);opacity:.45}50%{transform:translate(4px,-50%);opacity:1}}
+    #combo .step:not(.noarrow)::after,.stg:not(.done)::after{animation:nudge 1.6s ease-in-out infinite}
+    #combo .grid > .step:nth-of-type(2)::after,.mx .stg:nth-of-type(2)::after{animation-delay:.15s}
+    #combo .grid > .step:nth-of-type(3)::after,.mx .stg:nth-of-type(3)::after{animation-delay:.3s}
+    #combo .grid > .step:nth-of-type(4)::after,.mx .stg:nth-of-type(4)::after{animation-delay:.45s}
+    #combo .grid > .step:nth-of-type(5)::after,.mx .stg:nth-of-type(5)::after{animation-delay:.6s}
+    #combo .grid > .step:nth-of-type(6)::after,.mx .stg:nth-of-type(6)::after{animation-delay:.75s}
+    #combo .grid > .step:nth-of-type(7)::after,.mx .stg:nth-of-type(7)::after{animation-delay:.9s}
+    #combo .grid > .step:nth-of-type(8)::after,.mx .stg:nth-of-type(8)::after{animation-delay:1.05s}
+    #combo .grid > .step:nth-of-type(9)::after,.mx .stg:nth-of-type(9)::after{animation-delay:1.2s}
+    #combo .grid > .step:nth-of-type(10)::after,.mx .stg:nth-of-type(10)::after{animation-delay:1.35s}
+    @keyframes pulseHub{0%,100%{box-shadow:0 0 0 3px rgba(232,128,80,.18),0 6px 16px rgba(16,24,40,.06)}50%{box-shadow:0 0 0 7px rgba(232,128,80,.10),0 6px 16px rgba(16,24,40,.06)}}
+    #combo .step.hub{animation:pulseHub 2s ease-in-out infinite}
+    @keyframes hop{0%,100%{transform:translateX(0)}50%{transform:translateX(4px)}}
+    .subconn{animation:hop 1.6s ease-in-out infinite}
+    @keyframes sheen{0%{background-position:-120% 0}100%{background-position:220% 0}}
+    .appseg{background-image:linear-gradient(100deg,transparent 40%,rgba(255,255,255,.7) 50%,transparent 60%);background-size:60% 100%;background-repeat:no-repeat;animation:sheen 3.2s ease-in-out infinite}
+  }
+  .tk-strip{background:#fbf6ea;border:1px solid #efe2bf;border-radius:12px;margin:6px -4px 0;position:relative}
+  .tk-lab{position:absolute;left:10px;top:-9px;font-size:10.5px;font-weight:700;color:#8a6a1c;background:#fbf6ea;border:1px solid #efe2bf;border-radius:999px;padding:1px 8px;text-transform:uppercase;letter-spacing:.04em}
+  #combo .colbody{background:transparent !important;border:none !important;border-radius:0;margin-top:6px;padding:18px 2px 10px;min-height:96px;position:relative;z-index:1}
+  #combo .colbody + .colbody{border-left:1px dashed #e6d7ae !important}
+  .ticket2{position:relative;background:#fffdf6;border:1px solid #e9d8a6;border-left:1px solid #e9d8a6;border-radius:4px;padding:7px 8px 6px;font-size:11.5px;color:#4a3b14;line-height:1.35;box-shadow:0 2px 0 #efe2bf,0 4px 10px rgba(120,90,20,.10);transform:rotate(-1.5deg);background-image:radial-gradient(circle at 0 50%,#fbf6ea 4px,transparent 4.5px),radial-gradient(circle at 100% 50%,#fbf6ea 4px,transparent 4.5px)}
+  .colbody:nth-of-type(odd) .ticket2{transform:rotate(1.2deg)}
+  .ticket2 .tk-h{display:block;font-size:10.5px;font-weight:700;letter-spacing:.06em;color:#8a6a1c;border-bottom:1px dashed #e2cf98;padding-bottom:3px;margin-bottom:3px}
+  .ticket2 .tk-t{display:block;font-weight:600;color:#3d3010}
+  .ticket2 .tk-s{display:inline-block;margin-top:3px;font-size:10px;font-weight:700;border-radius:999px;padding:1px 7px}
+  .tk-s.s1{background:#fde8df;color:#a33a12}
+  .tk-s.s2{background:#efe8fb;color:#4b2a8c}
+  .tk-s.s3{background:#dff0e2;color:#1f5a30}
+  .ticket2 .from{display:block;color:#a08a55;font-size:9.5px;margin-top:2px}
+  .combo-wrap #combo .step.hub{cursor:pointer}
+  .peek{align-self:flex-start;font-size:10.5px;font-weight:700;color:#2860c9;background:#e8f0fd;border-radius:6px;padding:2px 7px;margin-top:2px}
+  .lk-panel{position:absolute;z-index:20;width:430px;background:#fff;border:1px solid #e3e8f0;border-radius:16px;box-shadow:0 18px 40px rgba(16,24,40,.18),0 2px 6px rgba(16,24,40,.08);padding:14px 16px 12px;opacity:0;transform:translateY(-8px) scale(.97);transform-origin:top center;pointer-events:none;transition:opacity .2s ease, transform .25s cubic-bezier(.2,.8,.2,1)}
+  .lk-panel.open{opacity:1;transform:none;pointer-events:auto}
+  .lk-panel::before{content:"";position:absolute;top:-8px;left:var(--ax,50%);width:14px;height:14px;background:#fff;border-left:1px solid #e3e8f0;border-top:1px solid #e3e8f0;transform:translateX(-50%) rotate(45deg)}
+  .lk-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:10px}
+  .lk-k{font-size:11px;font-weight:600;color:var(--ink3);text-transform:uppercase;letter-spacing:.04em}
+  .lk-title{font-size:15px;font-weight:700;color:var(--ink)}
+  .lk-x{border:none;background:#f1f3f7;border-radius:8px;width:28px;height:28px;font-size:18px;line-height:1;cursor:pointer;color:var(--ink2)}
+  .lk-x:hover{background:#e6e9ef}
+  .lk-list{display:flex;flex-direction:column;gap:8px}
+  .lk-row{display:grid;grid-template-columns:38px 1fr 34px;gap:10px;align-items:center;background:#fffdf6;border:1px solid #efe2bf;border-radius:10px;padding:9px 10px;opacity:0;transform:translateX(-10px);transition:opacity .3s ease, transform .3s ease}
+  .lk-panel.open .lk-row{opacity:1;transform:none}
+  .lk-panel.open .lk-row:nth-child(2){transition-delay:.08s}
+  .lk-panel.open .lk-row:nth-child(3){transition-delay:.16s}
+  .lk-id{width:38px;height:38px;border-radius:10px;background:#fbf0d4;color:#8a6a1c;font-weight:800;display:grid;place-items:center;font-size:14px}
+  .lk-name{font-size:13px;font-weight:600;color:var(--ink);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .lk-bar{height:6px;border-radius:99px;background:#eef1f5;margin:6px 0 5px;overflow:hidden}
+  .lk-bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#4f9a3a,#7cc35f);transition:width .9s cubic-bezier(.2,.8,.2,1) .2s}
+  .lk-panel.open .lk-bar i{width:var(--p)}
+  .lk-steps{display:flex;gap:4px;flex-wrap:wrap}
+  .lk-steps span{font-size:9.5px;color:#9aa3b0;background:#f3f5f8;border-radius:5px;padding:1px 5px}
+  .lk-steps span.on{color:#1f5a30;background:#dff0e2}
+  .lk-steps span.cur{color:#a33a12;background:#fde8df;font-weight:700}
+  .lk-pc{font-size:12px;font-weight:700;color:var(--ink2);text-align:right}
+  .lk-foot{margin-top:10px;font-size:12px;color:var(--ink2);background:#f7f8fa;border-radius:8px;padding:8px 10px}
+  .lk-foot b{color:var(--ink)}
+  footer{padding:40px 0 48px;color:var(--ink3);font-size:13px}
+
+  @media (max-width:860px){
+    .picker{grid-template-columns:1fr 1fr}
+    .rule,.req-grid{grid-template-columns:1fr}
+    header h1{font-size:24px}
+  }
+  @media print{
+    nav.toc{display:none}
+    .flow{break-inside:avoid}
+    .scroller{overflow:visible}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="eyebrow">Base.vn × Công ty Phúc Gia · Work+</div>
+    <h1>Hệ thống Work+ theo nghiệp vụ</h1>
+    <p>Request dùng để đề xuất và duyệt. Workflow dùng để thực thi: chi tiền, theo dõi hoàn ứng, và các nghiệp vụ với bên ngoài. Một hồ sơ có thể bắt đầu ở Request rồi chuyển sang Workflow sau khi được duyệt.</p>
+  </div>
+</header>
+
+<nav class="toc"><div class="wrap">
+  <a href="#tong-quan">Tổng quan</a>
+  <a href="#tu">1.1 Tạm ứng – hoàn ứng</a>
+  <a href="#ttnb">1.2 Thanh toán nội bộ</a>
+  <a href="#wf3">1.3 Tổ đội, thầu phụ</a>
+  <a href="#vattu">2. Vật tư</a>
+  <a href="#xspace">XSpace theo vai trò</a>
+  <a href="#chung">Quy ước chung</a>
+</div></nav>
+
+<main class="wrap">
+
+  <section id="tong-quan">
+    <h2>Tổng quan: 2 nhóm nghiệp vụ, 5 quy trình</h2>
+    <p class="lead">Mỗi bước ghi rõ chạy trên app nào: <span class="zt r">Request</span> hoặc <span class="zt wf">Workflow</span>. Hồ sơ ở lại Request cho đến khi được duyệt xong, sau đó mới chuyển sang Workflow để thực thi.</p>
+    <div class="groups">
+      <div class="grp">
+        <div class="grp-h">1. Nghiệp vụ thanh toán</div>
+        <a class="pick" href="#tu"><span class="q">1.1 Tạm ứng – hoàn ứng nội bộ</span><span class="mini-flow"><span class="zt r">Request</span> Đề nghị tạm ứng, duyệt <i>→</i> <span class="zt wf">Workflow</span> Chi tạm ứng, chờ hoàn ứng, hoàn ứng</span></a>
+        <a class="pick" href="#ttnb"><span class="q">1.2 Thanh toán nội bộ</span><span class="mini-flow"><span class="zt r">Request</span> Đề nghị thanh toán, duyệt <i>→</i> <span class="zt wf">Workflow</span> Chi thanh toán</span></a>
+        <a class="pick" href="#wf3"><span class="q">1.3 Thanh toán tổ đội, thầu phụ</span><span class="mini-flow"><span class="zt wf">Workflow</span> Toàn bộ trên Workflow (giữ nguyên)</span></a>
+      </div>
+      <div class="grp">
+        <div class="grp-h">2. Nghiệp vụ mua sắm – thanh toán vật tư</div>
+        <a class="pick" href="#vattu"><span class="q"><span class="ptag key">QT chính</span> 2.1 QT Đề nghị cấp vật tư</span><span class="mini-flow"><span class="zt wf">Workflow</span> Mỗi đề nghị vật tư là 1 thẻ gốc</span></a>
+        <div class="subconn">↳ Từ bước 6, tạo n phiếu thanh toán/tạm ứng</div>
+        <a class="pick sub" href="#vattu"><span class="q"><span class="ptag sub">QT con</span> 2.2 QT tạm ứng/thanh toán vật tư</span><span class="mini-flow"><span class="zt wf">Workflow</span> Mỗi lần tạm ứng/thanh toán là 1 phiếu, luôn tạo từ thẻ gốc</span></a>
+      </div>
+    </div>
+  </section>
+
+  <section id="tu">
+    <h2>1.1 QT tạm ứng – hoàn ứng nội bộ</h2>
+    <p class="lead">Nhân viên đề nghị tạm ứng và được duyệt trên Request. Sau khi duyệt, khoản ứng chuyển sang Workflow để Kế toán chi tiền và theo dõi đến khi hoàn ứng xong.</p>
+    <div class="flow mxwrap"><div class="mx" data-mx="tu"></div></div>
+  </section>
+
+  <section id="ttnb">
+    <h2>1.2 QT thanh toán nội bộ</h2>
+    <p class="lead">Đề nghị thanh toán nội bộ được duyệt trên Request. Khoản đã duyệt chuyển sang Workflow để Kế toán chi.</p>
+    <div class="flow mxwrap"><div class="mx" data-mx="ttnb"></div></div>
+  </section>
+
+  <section id="wf3">
+    <h2>1.3 QT thanh toán tổ đội, thầu phụ <span class="zt wf">Workflow</span></h2>
+    <p class="lead">Mọi khoản trả cho bên ngoài không đi qua đề nghị vật tư: thầu phụ, tổ đội, NCC dịch vụ (ví dụ thuê xe cẩu) và công nợ hàng tháng. Với công nợ tháng, chọn Loại thanh toán = Công nợ tháng và nhập Số dư đầu kỳ.</p>
+    <div class="flow mxwrap"><div class="mx" data-mx="wf3"></div></div>
+  </section>
+
+  <section id="vattu">
+    <div class="eyebrow2">QT Đề nghị cấp vật tư (giữ nguyên) và QT con tạm ứng/thanh toán vật tư</div>
+    <h2>2. Mua sắm – thanh toán vật tư <span class="zt wf">Workflow</span></h2>
+    <p class="lead">Mỗi đề nghị vật tư là 1 thẻ gốc ở WF1. Thẻ này có thể sinh ra nhiều phiếu tạm ứng/thanh toán ở WF2, chạy song song với nhau. Mọi phiếu WF2 đều phải được tạo từ thẻ WF1, nên mở thẻ gốc là thấy hết các lần chi của đề nghị đó.</p>
+
+    <div class="rules">
+      <div class="rl"><span class="mtag">Thủ công</span><div><b>Liên kết do người dùng tự tạo.</b> Hệ thống không tự sinh phiếu WF2 và không tự chuyển thẻ WF1.</div></div>
+      <div class="rl"><span class="num">1</span><div><b>Luôn tạo từ thẻ WF1.</b> Tại thẻ WF1 bước 6, bấm “Tạo nhiệm vụ liên kết” sang WF2. Không tạo phiếu mới trực tiếp trong WF2.</div></div>
+      <div class="rl"><span class="num">2</span><div><b>Mỗi lần chi là 1 phiếu.</b> Đặt tiêu đề “Tên đề nghị vật tư – L1, L2…”. Các phiếu chạy độc lập, không phải chờ nhau.</div></div>
+      <div class="rl"><span class="num">3</span><div><b>Thẻ gốc đứng chờ ở bước 6.</b> Khi tất cả phiếu đã chi tiền, NV P. Vật tư tự kéo thẻ WF1 sang bước tiếp theo.</div></div>
+    </div>
+
+
+    <div class="flow combo-wrap wide"><div class="fit" id="fit"><div class="combo" id="combo">
+      <svg class="wires" id="wires"></svg>
+      <div class="grid">
+        <div class="lk-panel" id="lkpanel" role="dialog" aria-label="Các phiếu đã liên kết">
+          <div class="lk-head">
+            <div><div class="lk-k">Thẻ gốc · Đề nghị cấp vật tư</div><div class="lk-title">3 phiếu thanh toán/tạm ứng đã liên kết</div></div>
+            <button class="lk-x" id="lkclose" aria-label="Đóng">×</button>
+          </div>
+          <div class="lk-list">
+            <div class="lk-row"><div class="lk-id">L1</div><div class="lk-body"><div class="lk-name">Tạm ứng đợt 1 <span class="tk-s s3">Đã chi xong</span></div><div class="lk-bar"><i style="--p:100%"></i></div><div class="lk-steps"><span class="on">ĐNTT</span><span class="on">KT</span><span class="on">TP VT</span><span class="on">TGĐ</span><span class="on">Chi tiền</span><span class="on">Xong</span></div></div><div class="lk-pc">6/6</div></div>
+            <div class="lk-row"><div class="lk-id">L2</div><div class="lk-body"><div class="lk-name">Thanh toán đợt 2 <span class="tk-s s2">Chờ TGĐ duyệt</span></div><div class="lk-bar"><i style="--p:50%"></i></div><div class="lk-steps"><span class="on">ĐNTT</span><span class="on">KT</span><span class="on">TP VT</span><span class="cur">TGĐ</span><span>Chi tiền</span><span>Xong</span></div></div><div class="lk-pc">3/6</div></div>
+            <div class="lk-row"><div class="lk-id">L3</div><div class="lk-body"><div class="lk-name">Thanh toán đợt 3 <span class="tk-s s1">Đang lập phiếu</span></div><div class="lk-bar"><i style="--p:4%"></i></div><div class="lk-steps"><span class="cur">ĐNTT</span><span>KT</span><span>TP VT</span><span>TGĐ</span><span>Chi tiền</span><span>Xong</span></div></div><div class="lk-pc">0/6</div></div>
+          </div>
+          <div class="lk-foot"><b>1/3 phiếu đã chi xong.</b> Thẻ gốc chỉ chuyển sang bước 7 khi cả 3 phiếu đã chi tiền.</div>
+        </div>
+        <div class="bp-lbl" id="bplbl" style="grid-row:1;grid-column:8 / 12"><b>Không cần hoàn trả chứng từ</b> → kéo thẳng sang Hoàn thành</div>
+        <div class="side" style="grid-row:2"><span class="tag wf">WF1</span><b>Thẻ gốc</b><small>1 đề nghị vật tư</small></div>
+        <button class="step site" style="grid-row:2;grid-column:2" data-k="a1"><span class="n">Bước 1</span><span class="t">Đề nghị cấp vật tư</span><span class="r">Công trường</span></button>
+        <button class="step plan" style="grid-row:2;grid-column:3" data-k="a2"><span class="n">Bước 2</span><span class="t">KT-KH duyệt</span><span class="r">KT-KH</span></button>
+        <button class="step acc" style="grid-row:2;grid-column:4" data-k="a3"><span class="n">Bước 3</span><span class="t">KTT duyệt</span><span class="r">Kế toán / KTT</span></button>
+        <button class="step boss" style="grid-row:2;grid-column:5" data-k="a4"><span class="n">Bước 4</span><span class="t">TGĐ duyệt</span><span class="r">Ban Giám đốc</span></button>
+        <button class="step mat" style="grid-row:2;grid-column:6" data-k="a5"><span class="n">Bước 5</span><span class="t">TP Vật tư nhận thông tin</span><span class="r">Phòng Vật tư</span></button>
+        <button class="step mat hub" style="grid-row:2;grid-column:7" data-k="a6" id="b6"><span class="n">Bước 6</span><span class="t">NV P. Vật tư đề nghị TU/TT</span><span class="r">Phòng Vật tư</span><span class="wait">Chờ các phiếu chi xong</span><span class="peek">Bấm xem 3 phiếu ▾</span></button>
+        <button class="step mat" style="grid-row:2;grid-column:8" data-k="a7"><span class="n">Bước 7</span><span class="t">Người đề xuất hoàn trả chứng từ</span><span class="r">Người đề xuất</span></button>
+        <button class="step acc" style="grid-row:2;grid-column:9" data-k="a8"><span class="n">Bước 8</span><span class="t">Kế toán duyệt</span><span class="r">Kế toán / KTT</span></button>
+        <button class="step acc" style="grid-row:2;grid-column:10" data-k="a9"><span class="n">Bước 9</span><span class="t">KTT duyệt</span><span class="r">Kế toán / KTT</span></button>
+        <button class="step done noarrow" style="grid-row:2;grid-column:11" data-k="a10" id="b10"><span class="n"></span><span class="t">Hoàn thành</span><span class="r">Kết thúc</span></button>
+        <div class="callout" style="grid-row:4 / 8;grid-column:2 / 6">
+          <div class="co-head"><span class="tag wf">WF2</span> QT thanh toán/tạm ứng vật tư (NCC vật tư)</div>
+          <div class="co-row"><span class="num">1</span><span>WF2 là <b>1 quy trình duy nhất</b>. Mỗi lần tạm ứng/thanh toán là <b>1 phiếu (thẻ)</b> L1, L2, L3… chạy trong quy trình đó, mỗi phiếu có thể đang ở một bước khác nhau.</span></div>
+          <div class="co-row"><span class="mtag">Thủ công</span><span>Tạo phiếu thanh toán/tạm ứng: tại thẻ WF1 bước 6, NV P. Vật tư bấm <b>Tạo nhiệm vụ liên kết</b>.</span></div>
+          <div class="co-row"><span class="num">2</span><span>Phiếu WF2 <b>luôn tạo từ thẻ WF1</b>, không tạo trực tiếp trong WF2. Mở thẻ gốc là thấy hết các phiếu đã liên kết.</span></div>
+          <div class="co-row"><span class="mtag">Thủ công</span><span>Các phiếu chạy song song. Khi <b>tất cả phiếu</b> đã chi tiền, NV P. Vật tư kéo thẻ WF1 từ bước 6 sang bước 7 (hoặc thẳng Hoàn thành).</span></div>
+        </div>
+        <div class="spawnwrap" style="grid-row:4;grid-column:7"><div class="spawn">Tạo n phiếu<br>thanh toán/tạm ứng</div></div>
+        <div class="w2-head" style="grid-row:4;grid-column:8 / 14"><span class="tag wf">WF2</span> <b>1 quy trình duy nhất</b> · mỗi lần tạm ứng/thanh toán là <b>1 phiếu</b> chạy trong quy trình này</div>
+        <button class="step mat w2" style="grid-row:5;grid-column:8" data-k="b1" id="w2first"><span class="n">Bước 1</span><span class="t">P. VT làm ĐNTT</span><span class="r">Phòng Vật tư</span></button>
+        <button class="step acc w2" style="grid-row:5;grid-column:9" data-k="b2"><span class="n">Bước 2</span><span class="t">Kế toán duyệt</span><span class="r">Kế toán / KTT</span></button>
+        <button class="step mat w2" style="grid-row:5;grid-column:10" data-k="b3"><span class="n">Bước 3</span><span class="t">TP Vật tư duyệt</span><span class="r">Phòng Vật tư</span></button>
+        <button class="step boss w2" style="grid-row:5;grid-column:11" data-k="b4"><span class="n">Bước 4</span><span class="t">TGĐ duyệt</span><span class="r">Ban Giám đốc</span></button>
+        <button class="step acc w2" style="grid-row:5;grid-column:12" data-k="b5"><span class="n">Bước 5</span><span class="t">Chi tiền</span><span class="r">Kế toán / KTT</span></button>
+        <button class="step done w2 noarrow" style="grid-row:5;grid-column:13" data-k="b6"><span class="n"></span><span class="t">Hoàn thành</span><span class="r">Kết thúc</span></button>
+        <div class="tk-strip" style="grid-row:6;grid-column:8 / 14"><span class="tk-lab">Các phiếu đang chạy trong WF2 (ví dụ)</span></div>
+        <div class="colbody" style="grid-row:6;grid-column:8"><div class="ticket2"><span class="tk-h">PHIẾU L3</span><span class="tk-t">Thanh toán</span><span class="tk-s s1">Đang lập phiếu</span><span class="from">↖ từ thẻ gốc</span></div></div>
+        <div class="colbody" style="grid-row:6;grid-column:9"></div>
+        <div class="colbody" style="grid-row:6;grid-column:10"></div>
+        <div class="colbody" style="grid-row:6;grid-column:11"><div class="ticket2"><span class="tk-h">PHIẾU L2</span><span class="tk-t">Thanh toán</span><span class="tk-s s2">Chờ TGĐ duyệt</span><span class="from">↖ từ thẻ gốc</span></div></div>
+        <div class="colbody" style="grid-row:6;grid-column:12"></div>
+        <div class="colbody" style="grid-row:6;grid-column:13"><div class="ticket2"><span class="tk-h">PHIẾU L1</span><span class="tk-t">Tạm ứng</span><span class="tk-s s3">Đã chi xong</span><span class="from">↖ từ thẻ gốc</span></div></div>
+        <div class="more-lane" style="grid-row:7;grid-column:8 / 14"><span class="mtag">Thủ công</span> Lần chi tiếp theo → quay lại thẻ WF1 bấm <b>Tạo nhiệm vụ liên kết</b>, phiếu thanh toán/tạm ứng L4 xuất hiện ở bước 1 của WF2</div>
+      </div>
+      </div></div>
+
+      <div class="detail" data-detail="combo"></div>
+      <div class="hint">Bấm vào từng bước để xem ai làm và cần làm gì.</div>
+    </div>
+  </section>
+
+  <section id="xspace">
+    <h2>Lọc trên XSpace theo vai trò</h2>
+    <p class="lead">Mỗi vai trò có một màn hình tổng hợp, gom cả việc ở Request và việc ở Workflow, để không phải mở từng app.</p>
+    <div class="roles">
+      <div class="role">
+        <div class="role-h">Người đề xuất</div>
+        <div class="w"><span class="zt r">Request</span><div><b>Đề xuất tôi đã tạo</b><small>Tạm ứng, thanh toán nội bộ đang chờ duyệt hoặc đã duyệt</small></div></div>
+        <div class="w"><span class="zt wf">Workflow</span><div><b>Phiếu tôi tạo và theo dõi</b><small>Khoản tạm ứng chờ hoàn ứng, đề nghị vật tư, phiếu thanh toán tổ đội</small></div></div>
+      </div>
+      <div class="role">
+        <div class="role-h">Tổng giám đốc</div>
+        <div class="w"><span class="zt r">Request</span><div><b>Đề xuất tôi cần duyệt</b><small>Tạm ứng, thanh toán nội bộ đến lượt TGĐ</small></div></div>
+        <div class="w"><span class="zt wf">Workflow</span><div><b>Phiếu đến lượt tôi duyệt</b><small>Các thẻ đang ở bước TGĐ duyệt: vật tư, tạm ứng/thanh toán vật tư, tổ đội – thầu phụ</small></div></div>
+      </div>
+      <div class="role">
+        <div class="role-h">Kế toán</div>
+        <div class="w"><span class="zt r">Request</span><div><b>Đề xuất cần tôi duyệt</b><small>Tạm ứng, thanh toán nội bộ đến lượt Kế toán</small></div></div>
+        <div class="w"><span class="zt wf">Workflow</span><div><b>Khoản cần chi</b><small>Chi tạm ứng, chi thanh toán nội bộ, chi tiền vật tư, chi tiền tổ đội</small></div></div>
+        <div class="w"><span class="zt wf">Workflow</span><div><b>Khoản chờ hoàn ứng</b><small>Tạm ứng đã chi, đang chờ người đề xuất hoàn ứng</small></div></div>
+      </div>
+    </div>
+  </section>
+
+
+  <section id="chung">
+    <h2>Quy ước dùng chung cho các Workflow</h2>
+    <p class="lead">Các trường và quy ước dưới đây áp dụng như nhau cho các Workflow, để lọc và phân việc thống nhất.</p>
+    <table class="cmp">
+      <tr><th style="width:26%">Trường / quy ước</th><th>Cách dùng</th></tr>
+      <tr><td><b>Công trình</b></td><td>Chọn từ danh sách Mã + Tên chuẩn, không tự gõ, để lọc và báo cáo theo công trình.</td></tr>
+      <tr><td><b>Kế toán phụ trách</b></td><td>Bắt buộc chọn ngay từ bước lập; hồ sơ tự về đúng kế toán của công trình.</td></tr>
+      <tr><td><b>Loại thanh toán</b></td><td>Tạm ứng / Thanh toán / Công nợ tháng (Công nợ tháng chỉ có ở QT tổ đội, thầu phụ).</td></tr>
+      <tr><td><b>Nhãn “Khẩn cấp”</b></td><td>Người tạo hoặc các cấp duyệt gắn cho hồ sơ cần ưu tiên.</td></tr>
+      <tr><td><b>Tên bước</b></td><td>Đặt theo vai trò (Kế toán duyệt, KTT duyệt), không đặt theo tên người.</td></tr>
+      <tr><td><b>Kéo trả hồ sơ</b></td><td>Chỉ kéo trả về bước liền trước. Muốn trả về bước xa hơn thì từng bước kéo trả tiếp.</td></tr>
+      <tr><td><b>Nhập Excel</b></td><td>Bảng vật tư ở bước 1 của WF1 nhập từ file Excel mẫu.</td></tr>
+    </table>
+  </section>
+
+</main>
+
+<footer><div class="wrap">Solution Design phần Work+ · Base.vn × Công ty Phúc Gia · 26/11/2026</div></footer>
+
+<script>
+const ROLES = {
+  site:{name:"Công trường", cls:"site"},
+  plan:{name:"KT-KH / P. Kế hoạch", cls:"plan"},
+  acc:{name:"Kế toán / KTT", cls:"acc"},
+  boss:{name:"Ban Giám đốc", cls:"boss"},
+  mat:{name:"Phòng Vật tư", cls:"mat"},
+  done:{name:"Kết thúc", cls:"done"}
+};
+
+const FLOWS = {
+  tu:{
+    phases:[{label:"Request", z:"r", from:1,to:4},{label:"Workflow", z:"wf", from:5,to:8}],
+    handoff:4,
+    steps:[
+      {t:"Đề nghị tạm ứng", r:"site", roleLabel:"Người đề xuất", who:"Nhân viên cần ứng tiền", what:"Tạo đề xuất Đề nghị tạm ứng trên Request: nội dung, số tiền, đính kèm nếu có."},
+      {t:"Kế toán duyệt", r:"acc", who:"Kế toán", what:"Kiểm tra nội dung và số tiền đề nghị."},
+      {t:"KTT duyệt", r:"acc", who:"Kế toán trưởng", what:"Duyệt."},
+      {t:"TGĐ duyệt", r:"boss", who:"Tổng giám đốc", what:"Duyệt. Đề xuất duyệt xong thì chuyển sang Workflow."},
+      {t:"Chi tạm ứng", r:"acc", who:"Kế toán", what:"Chi tiền tạm ứng cho người đề xuất, đính kèm UNC hoặc phiếu chi."},
+      {t:"Chờ hoàn ứng", r:"site", roleLabel:"Người đề xuất", who:"Người nhận tạm ứng", what:"Sử dụng khoản ứng, thu thập hóa đơn chứng từ. Thẻ nằm ở bước này để Kế toán theo dõi các khoản chưa hoàn ứng."},
+      {t:"Hoàn ứng / Cty thanh toán", r:"acc", who:"Người đề xuất nộp chứng từ, Kế toán xử lý", what:"Đối chiếu chứng từ với số đã ứng: người đề xuất hoàn lại phần thừa, hoặc công ty thanh toán thêm phần thiếu."},
+      {t:"Hoàn thành", r:"done", who:"—", what:"Khoản tạm ứng đã quyết toán xong."}
+    ]
+  },
+  ttnb:{
+    phases:[{label:"Request", z:"r", from:1,to:4},{label:"Workflow", z:"wf", from:5,to:6}],
+    handoff:4,
+    steps:[
+      {t:"Đề nghị thanh toán nội bộ", r:"site", roleLabel:"Người đề xuất", who:"Nhân viên có khoản cần thanh toán", what:"Tạo đề xuất Đề nghị thanh toán nội bộ trên Request, đính kèm hóa đơn chứng từ."},
+      {t:"Kế toán duyệt", r:"acc", who:"Kế toán", what:"Kiểm tra chứng từ và số tiền."},
+      {t:"KTT duyệt", r:"acc", who:"Kế toán trưởng", what:"Duyệt."},
+      {t:"TGĐ duyệt", r:"boss", who:"Tổng giám đốc", what:"Duyệt. Đề xuất duyệt xong thì chuyển sang Workflow."},
+      {t:"Chi thanh toán đã duyệt", r:"acc", who:"Kế toán", what:"Chi tiền, đính kèm UNC hoặc phiếu chi."},
+      {t:"Hoàn thành", r:"done", who:"—", what:"Khoản thanh toán đã chi xong."}
+    ]
+  },
+  wf1:{
+    phases:[{label:"Duyệt nhu cầu", from:1,to:4},{label:"Thực hiện", from:5,to:6},{label:"Hoàn trả chứng từ", from:7,to:9},{label:"", from:10,to:10}],
+    bypass:{from:6,to:10,label:"<b>Không cần hoàn trả chứng từ</b> → chuyển thẳng Hoàn thành"},
+    linkOut:6,
+    steps:[
+      {t:"Đề nghị cấp vật tư", r:"site", who:"Người đề xuất tại công trường", what:"Chọn Công trình, Kế toán phụ trách, lý do, thời gian cần hàng; nhập bảng vật tư từ file Excel mẫu."},
+      {t:"KT-KH duyệt", r:"plan", who:"Phòng Kế hoạch – Kỹ thuật", what:"Thẩm tra khối lượng và chuyên môn."},
+      {t:"KTT duyệt", r:"acc", who:"Kế toán trưởng", what:"Duyệt."},
+      {t:"TGĐ duyệt", r:"boss", who:"Tổng giám đốc", what:"Duyệt."},
+      {t:"TP Vật tư nhận thông tin", r:"mat", who:"Trưởng phòng Vật tư", what:"Tiếp nhận và giao cho nhân viên P. Vật tư."},
+      {t:"NV P. Vật tư đề nghị tạm ứng/thanh toán", r:"mat", who:"Nhân viên P. Vật tư", what:"Thao tác thủ công: mỗi lần tạm ứng hoặc thanh toán, bấm Tạo nhiệm vụ liên kết tại thẻ này để tạo 1 phiếu mới ở Workflow 2. Giữ thẻ ở bước này đến khi các lần thanh toán xong, rồi chuyển tiếp: sang hoàn trả chứng từ, hoặc thẳng Hoàn thành nếu không cần."},
+      {t:"Người đề xuất hoàn trả chứng từ", r:"mat", who:"Người đề xuất", what:"Nộp hóa đơn, chứng từ cho các khoản đã chi."},
+      {t:"Kế toán duyệt", r:"acc", who:"Kế toán phụ trách", what:"Kiểm tra chứng từ."},
+      {t:"KTT duyệt", r:"acc", who:"Kế toán trưởng", what:"Duyệt chứng từ."},
+      {t:"Hoàn thành", r:"done", who:"—", what:"Đề nghị vật tư đã chi xong và đủ chứng từ."}
+    ]
+  },
+  wf2:{
+    phases:[{label:"Lập và duyệt", from:1,to:4},{label:"Chi", from:5,to:5},{label:"", from:6,to:6}],
+    steps:[
+      {t:"P. Vật tư làm ĐNTT (Lx)", r:"mat", who:"Nhân viên P. Vật tư", what:"Phiếu đã được tạo từ thẻ WF1 (không tạo trực tiếp ở WF2). Ghi lần thanh toán, loại (tạm ứng/thanh toán), số tiền, NCC, số hợp đồng NCC; đính kèm hồ sơ."},
+      {t:"Kế toán duyệt", r:"acc", who:"Kế toán phụ trách", what:"Kiểm tra hồ sơ thanh toán."},
+      {t:"TP Vật tư duyệt", r:"mat", who:"Trưởng phòng Vật tư", what:"Xác nhận nội dung và số tiền."},
+      {t:"TGĐ duyệt", r:"boss", who:"Tổng giám đốc", what:"Duyệt chi."},
+      {t:"Chi tiền", r:"acc", who:"Kế toán", what:"Chi tiền, đính kèm UNC hoặc phiếu chi."},
+      {t:"Hoàn thành", r:"done", who:"—", what:"Lần chi này đã xong."}
+    ]
+  },
+  wf3:{
+    phases:[{label:"Workflow · Lập và duyệt", z:"wf", from:1,to:5},{label:"Xử lý và chi", z:"wf", from:6,to:7},{label:"Hoàn trả chứng từ", z:"wf", from:8,to:11}],
+    bypass:{from:7,to:11,label:"<b>Không cần hoàn trả chứng từ</b> → chuyển thẳng Hoàn thành"},
+    steps:[
+      {t:"CHT lập ĐNTT", r:"site", who:"Chỉ huy trưởng công trường", what:"Chọn Công trình, đối tượng nhận tiền (thầu phụ, tổ đội, NCC dịch vụ), loại thanh toán, số tiền; đính kèm hồ sơ khối lượng."},
+      {t:"P. KH duyệt", r:"plan", who:"Phòng Kế hoạch", what:"Xác nhận khối lượng."},
+      {t:"P. KT check", r:"acc", who:"Phòng Kế toán", what:"Kiểm tra hồ sơ."},
+      {t:"KTT duyệt", r:"acc", who:"Kế toán trưởng", what:"Duyệt."},
+      {t:"TGĐ duyệt", r:"boss", who:"Tổng giám đốc", what:"Duyệt chi."},
+      {t:"KTT xử lý hồ sơ", r:"acc", who:"Kế toán trưởng", what:"Xử lý hồ sơ trước khi chi."},
+      {t:"KT chi tiền", r:"acc", who:"Kế toán", what:"Chi tiền, đính kèm UNC hoặc phiếu chi. Hồ sơ đã đủ thì chuyển thẳng Hoàn thành."},
+      {t:"Người đề xuất hoàn trả chứng từ", r:"site", who:"Người lập ĐNTT", what:"Nộp hóa đơn, chứng từ."},
+      {t:"KT duyệt", r:"acc", who:"Kế toán phụ trách", what:"Kiểm tra chứng từ."},
+      {t:"KTT duyệt", r:"acc", who:"Kế toán trưởng", what:"Duyệt chứng từ."},
+      {t:"Hoàn thành", r:"done", who:"—", what:"Khoản thanh toán đã xong và đủ chứng từ."}
+    ]
+  }
+};
+
+function renderLegend(el){
+  el.innerHTML = Object.values(ROLES).map(r =>
+    `<span><i class="dot ${r.cls}" style="border:1.5px solid"></i>${r.name}</span>`).join("");
+}
+
+function renderFlow(key){
+  const f = FLOWS[key];
+  const chain = document.querySelector(`[data-flow="${key}"]`);
+  const detail = document.querySelector(`[data-detail="${key}"]`);
+  chain.style.gridTemplateColumns = `repeat(${f.steps.length}, minmax(92px, 1fr))`;
+  chain.style.minWidth = `${f.steps.length * 108}px`;
+  chain.style.gridTemplateRows = `auto ${(f.bypass||f.handoff) ? "30px" : "0"} auto`;
+  let html = "";
+  f.phases.forEach(p => {
+    html += `<div class="phase ${p.z||""}" style="grid-row:1;grid-column:${p.from} / ${p.to + 1};${p.label ? "" : "border-bottom-color:transparent"}">${p.label}</div>`;
+  });
+  if (f.bypass){
+    html += `<div class="bypass" style="grid-column:${f.bypass.from} / ${f.bypass.to + 1}"><i class="bl"></i><span class="lbl">${f.bypass.label}</span></div>`;
+  }
+  if (f.handoff){
+    html += `<div class="handoff" style="grid-column:${f.handoff} / ${f.handoff + 2}">Duyệt xong → chuyển sang Workflow</div>`;
+  }
+  f.steps.forEach((s, i) => {
+    const role = ROLES[s.r];
+    const link = f.linkOut === i + 1 ? " link-out" : "";
+    html += `<button class="step ${role.cls}${link}" style="grid-column:${i + 1}" data-i="${i}">
+      <span class="n">${s.r === "done" ? "" : "Bước " + (i + 1)}</span>
+      <span class="t">${s.t}</span>
+      <span class="r">${s.roleLabel || role.name}</span>
+    </button>`;
+  });
+  chain.innerHTML = html;
+  const show = i => {
+    const s = f.steps[i];
+    chain.querySelectorAll(".step").forEach(b => b.classList.toggle("sel", +b.dataset.i === i));
+    detail.innerHTML = `<span class="k">Bước</span><span class="v"><b>${s.r === "done" ? "" : (i + 1) + ". "}${s.t}</b></span>
+      <span class="k">Ai làm</span><span class="v">${s.who}</span>
+      <span class="k">Việc cần làm</span><span class="v">${s.what}</span>`;
+  };
+  chain.addEventListener("click", e => {
+    const b = e.target.closest(".step");
+    if (b) show(+b.dataset.i);
+  });
+  show(0);
+  const fit = () => { const st = chain.querySelector('.step'); const bp = chain.querySelector('.bypass'); if (st && bp) { const h = st.offsetWidth / 2; bp.style.margin = `0 ${h}px`; } };
+  fit(); window.addEventListener('resize', fit);
+}
+
+document.querySelectorAll("[data-legend]").forEach(renderLegend);
+
+const LOGO = {r:"data:image/png;base64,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", wf:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADgAAAA4CAYAAACohjseAAAMSWlDQ1BJQ0MgUHJvZmlsZQAAeJyVVwdUU3cXv29kQggQQEBG2EsQkBFARggrgOztIiQBAiHEkKDiHqUK1i0OcKFVEYtWKyB1IhatFMFtHUUtKkotanEr38kArf3G+e45ef97fvfe3x3vnfdyAegneVKpGNUFKJLIZUmRocyMzCwm6TEgQAZd8AAmj18iZSckxAIADJ9/l5dXAVGel1yVXP+0/1fREwhL+ABIAgDkCEr4RQDIDwB4DV8qkwMQlbjNdLlUqcsBwECWkZkFQFyi1PPUeo1Sz1HrB1Q+KUkcAGIbAFmbx5PlAeh0AQCzlJ8nB9AZAAB3iUAkAaAzASCoqKhYAEDPBgDHUn6eFICu5GflfMaT9zfOnBFOHi9vRFf3ohJymKhEKubN/D/H8b+lSKwYzmEPANr5sqgkZc8AyPXC4hilrg2A9Ety4uIBQB8AeS0SqPz1AVBqviIqVe2PmvFLOFkAYASAugt4YTEAYAaARkjEcbEaPCdXFMEFAF0AdIZIzk0BAGMAdImwJDxZ47NNVpykyYU25so4bA1+lidT5VXmuqMoTGVr+J/nC7kafkynLD8lHQCoAJhtqSgtDgB0ADC3ksLkGI3P+LJ8Ttywj0yRpKzfFgBLEkoiQ9X8WGmuLCJJ419RVDLcL7YtX8SN0+gH5fkpUer5YG18nqp+YwCsSyhhpw7zCEsyYod7EQjDwtW9Y4+EktRkDc9rqTw0SR2LU6XiBI0/bi0URypxawDcq6Q0WROLp8llKZp7hOdK5Qkp6jrxsgJedIK6HnwlxAIHwoAJCmBCDhRDAYg6+5v6gamxRAAPZJAHQnDVIMMR6SqLBHiQDGXwB0hACCUjcaEqqxBKQQIfRlD11RVyVdZSVUQhPAAZFEEMiEEIClWUZCRbGvwOMhD9IzsPmMCHYhBDscr+7/Fh9BPCBg7EahDFcEYmfdiTGE4MI0YRI4hOuCkehAfgsXgQHoIH4Z44C/cb7uOTP+EBoZtwj3CF0EO4MVW0UPZFlROgBxSaGQoh5/NZ4Pa4J+6Nh+KBeJCSGTfCTcEV98JZOBsPxgNwb9wPOJq6lVNhfsH9tw4+uxsaP4o7BaWMooRQHL+M1HHW8R5hUc768/moa80ZmTdnxPJlfs5n0xdAMcR86YktwQ5h7dgp7Bx2FGsCJnYCa8Y6sGNKfeTp+l31dA1nS1LVUwhiEP0j3/CdVU6yxL3evc/9vdomF85QvqOBUyydKRPl5cuZbKlULGRyJXy3MUxPd08fAOX3Rf36epGo+m4gRh2fsEW/AQSeGBoa+vETFn0C4HtfAOqRT5gjC0BPC+DsEb5CVqrGcOWFAFSggwGYgAXYgCO4gif4QACEQDhEQzykQCZMAT7kQxHIYDrMhgVQDpWwEtbBJtgKO2APfAcHoQmOwin4Cc5DF1yBm9ADvfAEBuAlvEMQhITQEAZiglgidogL4omwkCAkHIlFkpBMJBvJQySIApmNLEIqkdXIJmQ7Uod8jxxBTiHnkG7kBnIX6UOeI29RDNVGDVBz1B4di7JQNhqDpqCT0Tx0GlqGLkaXoxvQWnQf2oieQs+jV9Ae9Ak6iAGmhRlhVpgrxsI4WDyWheViMmwuVoFVYbVYA9aCtWOXsB6sH3uDE3EGzsRd8QA8Ck/F+fg0fC6+DN+E78Eb8Tb8En4XH8A/EmgEM4ILwZ/AJWQQ8gjTCeWEKsIuwmHCGcIVQi/hJZFINCI6EH2JUcRMYgFxFnEZcTNxP/EksZt4nzhIIpFMSC6kQFI8iUeSk8pJG0n7SCdIF0m9pNdkLbIl2ZMcQc4iS8gLyVXkveTj5Ivkh+R3FF2KHcWfEk8RUGZSVlB2UlooFyi9lHdUPaoDNZCaQi2gLqBuoDZQz1BvUV9oaWlZa/lpJWqJtOZrbdA6oHVW667WG219bWdtjvYkbYX2cu3d2ie1b2i/oNFo9rQQWhZNTltOq6Odpt2hvdZh6LjpcHUEOvN0qnUadS7qPKVT6HZ0Nn0KvYxeRT9Ev0Dv16Xo2utydHm6c3WrdY/oXtMd1GPoeejF6xXpLdPbq3dO75E+Sd9eP1xfoL9Yf4f+af37DIxhw+Aw+IxFjJ2MM4xeA6KBgwHXoMCg0uA7g06DAUN9Qy/DNMMZhtWGxwx7jDAjeyOukdhohdFBo6tGb0eZj2KPEo5aOqph1MVRr4xHG4cYC40rjPcbXzF+a8I0CTcpNFll0mRy2xQ3dTZNNJ1uusX0jGn/aIPRAaP5oytGHxz9qxlq5myWZDbLbIdZh9mguYV5pLnUfKP5afN+CyOLEIsCi7UWxy36LBmWQZYiy7WWJywfMw2ZbKaYuYHZxhywMrOKslJYbbfqtHpn7WCdar3Qer/1bRuqDcsm12atTavNgK2l7QTb2bb1tr/aUexYdvl26+3a7V7ZO9in239t32T/yMHYgetQ5lDvcMuR5hjsOM2x1vGyE9GJ5VTotNmpyxl19nbOd652vuCCuvi4iFw2u3SPIYzxGyMZUzvmmqu2K9u11LXe9a6bkVus20K3JrenY23HZo1dNbZ97Ed3b3ex+073mx76HtEeCz1aPJ57OnvyPas9L4+jjYsYN29c87hnXi5eQq8tXte9Gd4TvL/2bvX+4OPrI/Np8OnztfXN9q3xvcYyYCWwlrHO+hH8Qv3m+R31e+Pv4y/3P+j/Z4BrQGHA3oBH4x3GC8fvHH8/0DqQF7g9sCeIGZQdtC2oJ9gqmBdcG3wvxCZEELIr5CHbiV3A3sd+GuoeKgs9HPqK48+ZwzkZhoVFhlWEdYbrh6eGbwq/E2EdkRdRHzEQ6R05K/JkFCEqJmpV1DWuOZfPreMORPtGz4lui9GOSY7ZFHMv1jlWFtsyAZ0QPWHNhFtxdnGSuKZ4iOfGr4m/neCQMC3hx0RiYkJideKDJI+k2UntyYzkqcl7k1+mhKasSLmZ6piqSG1No6dNSqtLe5Uelr46vSdjbMacjPOZppmizOYsUlZa1q6swYnhE9dN7J3kPal80tXJDpNnTD43xXSKeMqxqfSpvKmHsgnZ6dl7s9/z4nm1vMEcbk5NzgCfw1/PfyIIEawV9AkDhauFD3MDc1fnPsoLzFuT15cfnF+V3y/iiDaJnhVEFWwteFUYX7i7cEicLt5fRC7KLjoi0ZcUStqKLYpnFHdLXaTl0p5p/tPWTRuQxch2lSAlk0ua5QZyqbxD4aj4SnG3NKi0uvT19LTph2bozZDM6JjpPHPpzIdlEWXfzsJn8We1zraavWD23TnsOdvnInNz5rbOs5m3eF7v/Mj5exZQFxQu+GWh+8LVC/9alL6oZbH54vmL738V+VV9uU65rPza1wFfb12CLxEt6Vw6bunGpR8rBBU/V7pXVlW+X8Zf9vM3Ht9s+GZoee7yzhU+K7asJK6UrLy6KnjVntV6q8tW318zYU3jWubairV/rZu67lyVV9XW9dT1ivU9G2I3NG+03bhy4/tN+ZuuVIdW768xq1la82qzYPPFLSFbGraab63c+nabaNv17ZHbG2vta6t2EHeU7niwM21n+7esb+t2me6q3PVht2R3z56kPW11vnV1e832rqhH6xX1ffsm7ev6Luy75gbXhu37jfZXHoADigOPv8/+/urBmIOth1iHGn6w+6HmMONwRSPSOLNxoCm/qac5s7n7SPSR1paAlsM/uv24+6jV0epjhsdWHKceX3x86ETZicGT0pP9p/JO3W+d2nrzdMbpy22JbZ1nYs6c/Snip9Pt7PYTZwPPHj3nf+7Iz6yfm877nG/s8O44/Iv3L4c7fTobL/heaO7y62rpHt99/GLwxVOXwi79dJl7+fyVuCvdV1OvXr826VrPdcH1RzfEN579Wvrru5vzbxFuVdzWvV11x+xO7W9Ov+3v8ek5djfsbse95Hs37/PvP/m95Pf3vYsf0B5UPbR8WPfI89HRvoi+rscTH/c+kT5511/+h94fNU8dn/7wZ8ifHQMZA73PZM+Gni97YfJi919ef7UOJgzeeVn08t2ritcmr/e8Yb1pf5v+9uG76e9J7zd8cPrQ8jHm462hoqEhKU/GU/0VwAAAzc0FeL4bgJYJwOgCoE5U738qQdQ7q0qD/6Srd0SV+AA0GAAk9gNwrgEc2AlgnwtAnwSQQANI8QN03LiR3/CuptorlULUBdiW9CGnKOff7XTqnfOzur88QcnqBV+e/wI3d3x8xp73pAAAAwFJREFUeF7dmj1yGzEMhaNMKteq5TaNfQOnzxmse7hIncL3kM+QPr6B3KSVatdqN/Pk5Q53FyAAgqRW/mY0nrFHXj78EQR31XXdl8/M15bi9odTh0/LZ36r8TCIeHl9P//r/eFEPWIQeX97c/6Ax4f1qvR6VqVCNIhiBKnZ/lgXFesW+PL63u3+fnirNBDr9Wq2QHjsaXcsrYnEI9QssFQoWkGePj6s8dOUpyaBLb3GYfWmuorWzDULfb532txU7YNLEReASKxJYxhR4NLEWUUmBS5VXCxS6oxYgfhirf2tJNiqUiJZgaHVugZSayUFIjS9LVdLsFbOi6TAawjNKVxXNROoLb9LhFr7rJP5+fufan+hQJdxtzkff0btVMtq/OfX99GzRx70eC+0UFSviK7jebtp4vRpLoobvRZ4LoW1Sc5lWlFHAj3FRRIgbcilmFb/odn2hKeGtyM5uhjGFWFsEZNrcBgzGFx9mkgRxgw5PG837PnubnOTdahGmN7ffuT8EKK1N3bq/0uGkcJeQxGBUoEBtQ0YEz+rSBWVLM0VGI1hvBQRKJEoMGz+9V7PbjoCZ4GeEi7lkQfOMBqCpiYepPKP2hZqcBYo5VAKTR7lCqS+pyVocntQMo4n/D0CRzlYEy6PNJ4vweDBnJyoWWA8no+1uENUggszaebjqaCxwKEXxdx/f7BdpmjCjBOI3z/tjmiKZzbqZyyS7VQMAvtiYdpYvQWmpJCYeKw/ClHKmh48YZbLtC6MBCJMLXgKQStG50FrmMJDb8fT7KYHwvG33AOrh+mt02yq1nICVhrq7nC2TWjv3ZYItXZyH2w14isJ13SQApGLpStqTfr7e/JsyXYy1op6SVJrZQXCi9cQqgjNVMPBCgT4IhfbS4CqmlOSAgEq0xJFasQBUeASRWrFAfVku99jLn5vj7ogNfkxpjedwKd+lSumZUtn9ZrLg1NqCrXkGoc5RDnC9Zv3BJH7VmF1gdPw7fNVHP1FrzObioeWYh7UEA7IliropanAS/Afrfy29p3hY8AAAAAASUVORK5CYII="};
+const MX = {"tu": {"app": [["r", 1, 4], ["wf", 5, 7]], "steps": [{"t": "Đề nghị tạm ứng", "work": "Điền form đề nghị tạm ứng: nội dung, số tiền", "who": "Người đề xuất", "i": "Nhu cầu chi phí", "o": "Đề xuất tạm ứng đã gửi", "n": ""}, {"t": "Kế toán duyệt", "work": "Kiểm tra nội dung, số tiền", "who": "Kế toán", "i": "Đề xuất tạm ứng", "o": "Đề xuất được Kế toán chấp nhận", "n": ""}, {"t": "KTT duyệt", "work": "Duyệt đề xuất", "who": "Kế toán trưởng", "i": "Đề xuất đã qua Kế toán", "o": "Đề xuất được KTT duyệt", "n": ""}, {"t": "TGĐ duyệt", "work": "Duyệt đề xuất", "who": "Tổng giám đốc", "i": "Đề xuất đã qua KTT", "o": "Đề xuất tạm ứng đã duyệt", "n": "<span class='handnote'>Duyệt xong → chuyển sang Workflow</span>"}, {"t": "Chi tạm ứng", "work": "Lập phiếu chi / UNC, chi tiền tạm ứng", "who": "Kế toán", "i": "Đề xuất tạm ứng đã duyệt", "o": "Phiếu chi / UNC", "n": ""}, {"t": "Chờ hoàn ứng", "work": "Sử dụng khoản ứng, tập hợp hóa đơn chứng từ", "who": "Người đề xuất", "i": "Khoản tạm ứng đã nhận", "o": "Bộ chứng từ hoàn ứng", "n": "Kế toán theo dõi các khoản chưa hoàn ứng tại bước này"}, {"t": "Hoàn ứng / Cty thanh toán", "work": "Đối chiếu chứng từ với số đã ứng, quyết toán", "who": "Kế toán", "i": "Bộ chứng từ hoàn ứng", "o": "Phiếu thu hoặc phiếu chi chênh lệch", "n": "Ứng nhiều hơn đã chi: người đề xuất hoàn lại phần thừa. Ứng ít hơn đã chi: công ty thanh toán thêm"}], "done": "Lưu trữ"}, "ttnb": {"app": [["r", 1, 4], ["wf", 5, 5]], "steps": [{"t": "Đề nghị thanh toán nội bộ", "work": "Điền form đề nghị thanh toán, đính kèm hóa đơn chứng từ", "who": "Người đề xuất", "i": "Hóa đơn, chứng từ chi phí", "o": "Đề xuất thanh toán đã gửi", "n": ""}, {"t": "Kế toán duyệt", "work": "Kiểm tra chứng từ và số tiền", "who": "Kế toán", "i": "Đề xuất thanh toán", "o": "Đề xuất được Kế toán chấp nhận", "n": ""}, {"t": "KTT duyệt", "work": "Duyệt đề xuất", "who": "Kế toán trưởng", "i": "Đề xuất đã qua Kế toán", "o": "Đề xuất được KTT duyệt", "n": ""}, {"t": "TGĐ duyệt", "work": "Duyệt đề xuất", "who": "Tổng giám đốc", "i": "Đề xuất đã qua KTT", "o": "Đề xuất thanh toán đã duyệt", "n": "<span class='handnote'>Duyệt xong → chuyển sang Workflow</span>"}, {"t": "Chi thanh toán đã duyệt", "work": "Lập phiếu chi / UNC, chi tiền", "who": "Kế toán", "i": "Đề xuất thanh toán đã duyệt", "o": "Phiếu chi / UNC", "n": "Người đề xuất theo dõi được khoản của mình đã chi chưa"}], "done": "Lưu trữ"}, "wf3": {"app": [["wf", 1, 10]], "steps": [{"t": "CHT lập ĐNTT", "work": "Chọn công trình, đối tượng nhận tiền, loại thanh toán, số tiền; đính kèm hồ sơ khối lượng", "who": "Chỉ huy trưởng", "i": "Hồ sơ khối lượng, hợp đồng", "o": "Đề nghị thanh toán đã lập", "n": "Công nợ tháng: chọn Loại = Công nợ tháng, nhập Số dư đầu kỳ"}, {"t": "P. KH duyệt", "work": "Xác nhận khối lượng", "who": "Phòng Kế hoạch", "i": "Đề nghị thanh toán", "o": "Khối lượng được xác nhận", "n": ""}, {"t": "P. KT check", "work": "Kiểm tra hồ sơ", "who": "Phòng Kế toán", "i": "Hồ sơ đã xác nhận khối lượng", "o": "Hồ sơ hợp lệ", "n": ""}, {"t": "KTT duyệt", "work": "Duyệt", "who": "Kế toán trưởng", "i": "Hồ sơ hợp lệ", "o": "Hồ sơ được KTT duyệt", "n": ""}, {"t": "TGĐ duyệt", "work": "Duyệt chi", "who": "Tổng giám đốc", "i": "Hồ sơ được KTT duyệt", "o": "Hồ sơ được duyệt chi", "n": ""}, {"t": "KTT xử lý hồ sơ", "work": "Xử lý hồ sơ trước khi chi", "who": "Kế toán trưởng", "i": "Hồ sơ được duyệt chi", "o": "Hồ sơ sẵn sàng chi", "n": ""}, {"t": "KT chi tiền", "work": "Chi tiền, đính kèm UNC / phiếu chi", "who": "Kế toán", "i": "Hồ sơ sẵn sàng chi", "o": "Phiếu chi / UNC", "n": "Hồ sơ đã đủ chứng từ: kéo thẳng sang Hoàn thành"}, {"t": "Hoàn trả chứng từ", "work": "Nộp hóa đơn, chứng từ", "who": "Người lập ĐNTT", "i": "Khoản đã chi", "o": "Bộ chứng từ", "n": ""}, {"t": "KT duyệt", "work": "Kiểm tra chứng từ", "who": "Kế toán phụ trách", "i": "Bộ chứng từ", "o": "Chứng từ hợp lệ", "n": ""}, {"t": "KTT duyệt", "work": "Duyệt chứng từ", "who": "Kế toán trưởng", "i": "Chứng từ hợp lệ", "o": "Hồ sơ hoàn tất", "n": ""}], "done": "Lưu trữ"}};
+function renderMatrix(key){
+  const m = MX[key], el = document.querySelector(`[data-mx="${key}"]`), n = m.steps.length;
+  el.style.gridTemplateColumns = `118px repeat(${n}, minmax(0,1fr)) minmax(70px,.7fr)`;
+  let h = `<div class="stagelab">Các giai đoạn</div>`;
+  const appOf = i => { const seg = m.app.find(([a,f,t]) => i+1>=f && i+1<=t); return seg ? seg[0] : m.app[m.app.length-1][0]; };
+  m.steps.forEach((s,i)=> h += `<div class="stg ${appOf(i)}"><span class="sn">Bước ${i+1}</span><span class="st">${s.t}</span></div>`);
+  h += `<div class="stg done"><span class="st">Hoàn thành</span></div>`;
+  h += `<div class="lab">Ứng dụng</div>`;
+  m.app.forEach(([a,f,t],j)=> { const end = j===m.app.length-1 ? n+3 : t+2; h += `<div class="appseg ${a}" style="grid-column:${f+1} / ${end}"><img src="${LOGO[a]}" alt="">${a==='r'?'BASE REQUEST':'BASE WORKFLOW'}</div>`; });
+  const row = (label, k, cls, hl) => {
+    h += `<div class="lab${hl?' hl':''}">${label}</div>`;
+    m.steps.forEach(s=> h += `<div class="cell ${cls}${hl?' hl':''}">${s[k]||''}</div>`);
+    h += `<div class="cell ${cls}${hl?' hl':''}">${k==='w'?'Lưu trữ':''}</div>`;
+  };
+  row("Người thực hiện","who","who",true);
+  row("Làm gì","w","",false);
+  (m.extra||[]).forEach(x=>{
+    h += `<div class="lab">${x.label}</div>`;
+    for (let i=0;i<=n;i++) h += `<div class="cell ${x.cls||''}">${(x.cells||{})[i]||''}</div>`;
+  });
+  el.innerHTML = h;
+  if (m.foot) el.insertAdjacentHTML("afterend", `<div class="mxfoot">${m.foot}</div>`);
+}
+
+const SHORT = {"tu": [["Điền đề nghị tạm ứng", "Kiểm tra nội dung, số tiền", "Duyệt", "Duyệt", "Chi tiền tạm ứng", "Dùng khoản ứng, gom chứng từ", "Đối chiếu, quyết toán chênh lệch"], "Ứng thừa: người đề xuất hoàn lại. Ứng thiếu: công ty thanh toán thêm."], "ttnb": [["Điền đề nghị, đính kèm chứng từ", "Kiểm tra chứng từ", "Duyệt", "Duyệt", "Chi tiền"], ""], "wf3": [["Lập đề nghị, đính kèm hồ sơ khối lượng", "Xác nhận khối lượng", "Kiểm tra hồ sơ", "Duyệt", "Duyệt chi", "Xử lý hồ sơ", "Chi tiền", "Nộp chứng từ", "Kiểm tra chứng từ", "Duyệt chứng từ"], "Hồ sơ đã đủ chứng từ: sau bước KT chi tiền kéo thẳng sang Hoàn thành. Công nợ tháng: chọn Loại = Công nợ tháng, nhập Số dư đầu kỳ."]};
+Object.entries(SHORT).forEach(([k,[ws,foot]])=>{ MX[k].steps.forEach((st,i)=>st.w=ws[i]); MX[k].foot = foot; });
+["tu","ttnb","wf3"].forEach(renderMatrix);
+
+(function(){
+  const combo = document.getElementById("combo");
+  const svg = document.getElementById("wires");
+  const detail = document.querySelector('[data-detail="combo"]');
+  const info = {};
+  FLOWS.wf1.steps.forEach((s,i)=>info["a"+(i+1)] = {...s, label:(s.r==="done"?"WF1 · ":"WF1 · Bước "+(i+1)+". ")+s.t});
+  FLOWS.wf2.steps.forEach((s,i)=>info["b"+(i+1)] = {...s, label:"WF2 (mỗi phiếu L1, L2…) · "+(s.r==="done"?"":"Bước "+(i+1)+". ")+s.t});
+  const show = k => {
+    const s = info[k];
+    combo.querySelectorAll(".step").forEach(b=>b.classList.toggle("sel", b.dataset.k===k));
+    detail.innerHTML = `<span class="k">Bước</span><span class="v"><b>${s.label}</b></span><span class="k">Ai làm</span><span class="v">${s.who}</span><span class="k">Việc cần làm</span><span class="v">${s.what}</span>`;
+  };
+  combo.addEventListener("click", e=>{const b=e.target.closest(".step"); if(b) show(b.dataset.k);});
+  show("a6");
+
+  const C = "#8a94a3", G = "#3f8a2e", R = "#c0603a";
+  function draw(){
+    const fit = document.getElementById('fit');
+    const avail = fit.clientWidth, MIN = 1240, w = Math.max(avail, MIN), k = avail / w;
+    combo.style.width = w + 'px'; combo.style.transform = k < 1 ? `scale(${k})` : 'none';
+    fit.style.height = (combo.offsetHeight * k) + 'px';
+    const o = combo.getBoundingClientRect();
+    const r = id => { const b = document.getElementById(id).getBoundingClientRect(); return {l:(b.left-o.left)/k, r:(b.right-o.left)/k, t:(b.top-o.top)/k, b:(b.bottom-o.top)/k, cx:((b.left+b.right)/2-o.left)/k, cy:((b.top+b.bottom)/2-o.top)/k}; };
+    const b6=r("b6"), b10=r("b10"), lbl=r("bplbl"), w2=r("w2first");
+    let d = "";
+    const line = (path, col, dash, arrow) => {
+      d += `<path d="${path}" fill="none" stroke="${col}" stroke-opacity="${dash?1:.25}" stroke-width="2" stroke-linejoin="round" ${dash?'stroke-dasharray="5 4" class="flow slow"':''} ${arrow?`marker-end="url(#ah-${arrow})"`:''}/>`;
+      if (!dash) d += `<path d="${path}" fill="none" stroke="${col}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="10 8" class="flow"/>`;
+    };
+    const yb = lbl.b - 10;
+    line(`M${b6.cx} ${b6.t-5} V${yb} H${b10.cx} V${b10.t-4}`, C, true, "c");
+    line(`M${b6.cx} ${b6.b+5} V${w2.cy} H${w2.l-4}`, G, false, "g");
+    const mk = (id,col)=>`<marker id="ah-${id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="${col}"/></marker>`;
+    const W = combo.scrollWidth, H = combo.scrollHeight;
+    svg.style.width = W + "px"; svg.style.height = H + "px";
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    svg.innerHTML = `<defs>${mk("g",G)}${mk("c",C)}</defs>${d}`;
+  }
+  draw(); window.addEventListener("resize", draw);
+  if (document.fonts) document.fonts.ready.then(draw);
+})();
+
+
+
+
+
+(function(){
+  const b6 = document.getElementById("b6"), pn = document.getElementById("lkpanel");
+  if (!b6 || !pn) return;
+  const place = () => {
+    const w = pn.offsetWidth, cx = b6.offsetLeft + b6.offsetWidth/2;
+    let left = cx - w/2; left = Math.max(0, Math.min(left, pn.offsetParent.clientWidth - w));
+    pn.style.left = left + "px"; pn.style.top = (b6.offsetTop + b6.offsetHeight + 12) + "px";
+    pn.style.setProperty("--ax", (cx - left) + "px");
+  };
+  b6.addEventListener("click", e => { e.stopPropagation(); place(); pn.classList.toggle("open"); });
+  document.getElementById("lkclose").addEventListener("click", e => { e.stopPropagation(); pn.classList.remove("open"); });
+  pn.addEventListener("click", e => e.stopPropagation());
+  document.addEventListener("click", () => pn.classList.remove("open"));
+  document.addEventListener("keydown", e => { if (e.key === "Escape") pn.classList.remove("open"); });
+  window.addEventListener("resize", place);
+})();
+</script>
+</body>
+</html>
